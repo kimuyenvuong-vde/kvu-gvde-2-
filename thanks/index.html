@@ -18,7 +18,7 @@
   (function () {
     var saved;
     try { saved = localStorage.getItem('thanksTheme'); } catch (_) {}
-    var theme = saved === 'dark' ? 'dark' : 'light';
+    var theme = saved === 'light' ? 'light' : 'dark';   // dark by default; light only when the visitor chose it
     document.documentElement.setAttribute('data-theme', theme);
     window.__initialTheme = theme;
   })();

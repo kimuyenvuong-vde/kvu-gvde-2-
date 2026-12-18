@@ -16,7 +16,7 @@
   (function () {
     var saved;
     try { saved = localStorage.getItem('thanksTheme'); } catch (_) {}
-    document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');   // dark by default
   })();
 </script>
 <style>

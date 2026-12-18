@@ -13,7 +13,7 @@
       var saved;
       try { saved = localStorage.getItem('weddingTheme'); } catch (_) {}
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      var theme = (saved === 'dark' || (saved !== 'light' && prefersDark)) ? 'dark' : 'light';
+      var theme = saved === 'light' ? 'light' : 'dark';   // dark by default; light only when the visitor chose it
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
