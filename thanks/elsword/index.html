@@ -218,7 +218,7 @@ html.snap-hold { scroll-snap-type: y mandatory; }
 @keyframes artIn { 0% { opacity: 0; transform: translate(-45%, -50%) scale(1.08); filter: brightness(3) drop-shadow(0 0 26px var(--c)); } 12% { opacity: 1; transform: translate(-2%, -50%) scale(1); filter: brightness(1.6) drop-shadow(0 0 2px #fff) drop-shadow(0 0 26px var(--c)); } 22% { filter: brightness(1) drop-shadow(0 0 2px #fff) drop-shadow(0 0 26px var(--c)); } 80% { opacity: 1; transform: translate(3%, -50%); } 100% { opacity: 0; transform: translate(10%, -50%); } }
 .cut-txt { z-index: 2; }
 @media (min-width: 760px) { .cut-txt { margin-left: 34vw; text-align: left; max-width: 62vw; } .cut-n { font-size: clamp(44px, 7.4vw, 112px); white-space: normal; text-wrap: balance; } }
-@media (max-width: 759px) { .cut-art { left: -24vw; height: 78svh; opacity: 0; } .cut-txt { margin-top: 30svh; } .cut-n { font-size: clamp(38px, 11vw, 60px); white-space: normal; } }
+@media (max-width: 759px) { .cut-art { left: -24vw; height: 78svh; opacity: 0; } .cut-art[src$="c-tt.webp"] { left: -34vw; } .cut-txt { margin-top: 30svh; } .cut-n { font-size: clamp(38px, 11vw, 60px); white-space: normal; } }
 body.calm .cut-art { opacity: 1; animation: none; transform: translate(0, -50%); height: 330px; left: 2vw; }
 
 .card .pl { margin: 0 0 6px; font: 700 10.5px/1 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); } .card .pl b { color: var(--c2); font-size: 13px; letter-spacing: .14em; margin-left: 4px; }
@@ -923,7 +923,7 @@ if (calm) { $('maxc').textContent = 'x77'; clearSec.classList.add('go'); }
 else if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) clearGo(); }); }, { threshold: 0.25 }).observe(clearSec);
 else clearGo();
 $('replay').addEventListener('click', function () {
-  clearSec.classList.remove('go'); clearAt = 0; startDone = false; startAt = 0; tracks.forEach(function (T) { T.cutDone = false; T.cutAt = 0; }); snapsReset();
+  clearSec.classList.remove('go'); clearAt = 0; startDone = false; startAt = 0; tracks.forEach(function (T) { T.cutDone = false; T.cutAt = 0; T.rMax = 0; T.landed = false; T.last = {}; if (T.cap) capOff(T.cap); }); snapsReset();
   window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
 });
 
@@ -957,14 +957,18 @@ function burstAt(r, big) {
 var GI = {}, GSPAN = []; window.__GROUPS.forEach(function (G, i) { GI[G.g] = i; });
 var SNAPS = [], holding = null, clampT = 0, lastSY = 0, vh = innerHeight, vw = innerWidth;
 function retire(sn) { if (sn.seen) return; sn.seen = true; sn.el.style.scrollSnapAlign = 'none'; }
-function setHold(sn) { if (sn === holding) return; holding = sn; document.documentElement.classList.toggle('snap-hold', !!sn); }
+/* the hold is done in script only: CSS scroll-snap would pull the page back when the visitor turns round to scroll up */
+function setHold(sn) { if (sn === holding) return; holding = sn; }
 function snapCheck() {
   if (!SNAPS.length) return;
   var prev = lastSY, y = scrollY, down = y > prev; lastSY = y;
   /* going up always lets go: a stop never traps */
   /* (a wheel animation that was already running can still move the page a little for a moment after a catch: that is not the visitor) */
-  if (holding && ((y < prev - 2 && y < holding.y - 4 && performance.now() - clampT > 650) || y < holding.y - vh * 1.1)) { setHold(null); return; }
-  if (holding) { if (y > holding.y + 2 || (y < holding.y - 2 && performance.now() - clampT < 650)) { clampT = performance.now(); window.scrollTo({ top: holding.y, behavior: 'instant' }); lastSY = holding.y; } return; }
+  var now = performance.now(), upNow = now - upT < 600;
+  if (holding && ((y < holding.y - 4 && (upNow || now - clampT > 650)) || y < holding.y - vh * 1.1)) { setHold(null); return; }
+  if (holding) { if (y > holding.y + 2 || (y < holding.y - 2 && !upNow)) { clampT = now; window.scrollTo({ top: holding.y, behavior: 'instant' }); lastSY = holding.y; } return; }
+  /* right after letting go, the browser's own leftover down-scroll may still run for a few frames before the visitor's up-scroll takes over: keep it from dragging the page down */
+  if (upNow) { if (relY != null && now - relT < 400 && y > relY + 1) { window.scrollTo({ top: relY, behavior: 'instant' }); lastSY = relY; } return; }
   if (!down) return;
   for (var i = 0; i < SNAPS.length; i++) {
     var sn = SNAPS[i]; if (sn.seen) continue;
@@ -974,6 +978,15 @@ function snapCheck() {
     retire(sn);
   }
 }
+/* scrolling up is never touched: the moment the visitor asks to go up (wheel, finger, keys) any hold lets go and snapping is off */
+var upT = -1e9, touchY = null;
+/* letting go also ends the browser's own down-scroll animation that the hold was absorbing, so it cannot drag the page back down */
+var relY = null, relT = -1e9;
+function goingUp() { upT = performance.now(); if (holding) { relY = holding.y; relT = upT; setHold(null); } }
+addEventListener('wheel', function (e) { if (e.deltaY < 0) goingUp(); }, { passive: true });
+addEventListener('touchstart', function (e) { touchY = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t || touchY == null) return; if (t.clientY > touchY + 2) goingUp(); touchY = t.clientY; }, { passive: true });
+addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) goingUp(); });
 function snapStep() {
   var sn = holding; if (!sn) return;
   var now = performance.now();
@@ -1004,7 +1017,8 @@ function measure() {
 
 /* ---------- one photo stage ---------- */
 function photoFrame(T, p, now) {
-  var r = T.first ? seg(p, 0.12, 0.36) : seg(p, 0.04, 0.3), e = smooth(seg(p, 0.84, 1)), L = T.last;
+  /* a print that has been revealed stays revealed: scrolling back up never wipes it out again */
+  var r = Math.max(T.rMax || 0, T.first ? seg(p, 0.12, 0.36) : seg(p, 0.04, 0.3)), e = smooth(seg(p, 0.84, 1)), L = T.last; T.rMax = r;
   var rr = inOutCubic(r);
   if (Math.abs(rr - (L.rr == null ? -1 : L.rr)) > 0.0005) {
     L.rr = rr;
@@ -1027,7 +1041,8 @@ function photoFrame(T, p, now) {
     T.landed = true;
     if (T.raw > T.prevRaw - 0.0001) addCombo(1);
     if (T.cap) capFire(T.cap);
-  } else if (!land && T.landed && (p < 0.3 || e >= 0.5)) { T.landed = false; if (T.cap) capOff(T.cap); }
+  }
+  /* once landed, a print and its caption stay put (no replay on the way back up); Replay resets them */
   T.fxA = rr * (1 - e);
 }
 
@@ -1231,7 +1246,7 @@ function frame(now) {
     T.prevRaw = T.raw; T.raw = raw;
     /* re-entering from above plays the cut-in again */
     if (y > vh * 0.98) { T.cutDone = false; T.cutAt = 0; }
-    if (!vis) { T.p = -1; T.fxA = 0; if (T.cap && T.cap.on) { capOff(T.cap); T.landed = false; } continue; }
+    if (!vis) { T.p = -1; T.fxA = 0; continue; }
     T.p = T.p < 0 ? raw : damp(T.p, raw, 12, dt); if (Math.abs(T.p - raw) < 0.00005) T.p = raw;
     if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); if (T.fx) castSkill(T); }
     if (T.type === 'photo') photoFrame(T, T.p, now); else if (T.type === 'boss') bossFrame(T, T.p, now); else awakenFrame(T, T.p, now);
