@@ -597,6 +597,24 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 .up-capm::before { transform: scaleX(0); }
 .up-capm.up-rise::before { transform: none; transition: transform 800ms var(--up-out, cubic-bezier(.16,1,.3,1)) 200ms; }
 @media (max-width: 640px) { .up-cap-under { margin-bottom: 76px; } .up-cap-under > .up-cap { top: calc(100% + 12px); } }
+/* the Elsword emblem beside one story photo (story.json "els"): a quiet link to the party's hidden page, El-crystal glow on hover and focus */
+.s-row.up-elsr { position: relative; }
+.up-els { position: absolute; z-index: 2; display: block; width: 136px; color: inherit; text-decoration: none; pointer-events: auto; opacity: 0;
+  transition: opacity 900ms var(--up-out, cubic-bezier(.16,1,.3,1)), transform 520ms var(--up-spring, cubic-bezier(.34,1.56,.64,1)), filter 400ms ease; }
+.up-els.up-in { opacity: 1; }
+.up-els img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 8px rgb(0 0 0 / .35)); }
+.up-els:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+@media (hover: hover) { .up-els:hover { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 0 8px rgb(95 212 255 / .85)) drop-shadow(0 0 24px rgb(42 91 255 / .5)); } .up-els:hover .up-els-c { animation: up-els 2.4s ease-in-out infinite; } }
+.up-els:focus-visible { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 0 8px rgb(95 212 255 / .85)) drop-shadow(0 0 24px rgb(42 91 255 / .5)); }
+.up-els:focus-visible .up-els-c { animation: up-els 2.4s ease-in-out infinite; }
+@keyframes up-els { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45) drop-shadow(0 0 5px #5fd4ff); } }
+.up-els-beside > .up-els { bottom: 26%; }
+.up-els-beside.up-els-end > .up-els { left: calc(100% + 18px); }
+.up-els-beside:not(.up-els-end) > .up-els { right: calc(100% + 18px); }
+.up-els-under { margin-bottom: 92px; }
+.up-els-under > .up-els { top: calc(100% + 14px); width: 128px; }
+.up-els-under.up-els-end > .up-els { right: 0; } .up-els-under:not(.up-els-end) > .up-els { left: 0; }
+@media (prefers-reduced-motion: reduce) { .up-els, .up-els:hover, .up-els:focus-visible { transition: none; transform: none; } .up-els .up-els-c, .up-els:hover .up-els-c, .up-els:focus-visible .up-els-c { animation: none; } }
 /* === end up story === */
 
 /* select and download */
@@ -3224,7 +3242,7 @@ const UPS = (() => {
       secs.forEach((s, n) => chapter(s, n === 0 && firstStory));
       if (secs.length) firstStory = false;
     }
-    caps();
+    caps(); els();
   }
   new MutationObserver(run).observe(tl, { childList: true });
 
@@ -3249,6 +3267,29 @@ const UPS = (() => {
     });
   }
   if ('ResizeObserver' in window) { let tm = 0; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => tl.querySelectorAll('.s-row.up-capr').forEach(capPlace), 120); }).observe(tl); }
+
+  /* the Elsword egg (story.json "els": { id: href }): an original drawn emblem (El crystal, blade wings, the name) beside
+     that story photo, a link to the party's hidden page with the same iris as the ":)" egg. Story rows only. */
+  const ELS_SVG = '<img class="up-els-c" src="elsword-logo.webp" width="360" height="246" alt="" decoding="async">';   /* the game's own logo (KOG Games) */
+  function elsPlace(r) {
+    if (!r.querySelector(':scope > .up-els')) return;
+    const free = (r.parentElement.clientWidth - r.offsetWidth) / 2, beside = free >= 150 && innerWidth > 640, a = r.querySelector(':scope > .up-els');
+    r.classList.toggle('up-els-beside', beside); r.classList.toggle('up-els-under', !beside);
+    a.style.width = beside ? Math.min(160, free - 26) + 'px' : '';
+  }
+  function els() {
+    const map = STORY.els || {}; if (!Object.keys(map).length) return;
+    tl.querySelectorAll('.s-row > .s-ph').forEach(p => {
+      const it = ITEMS[+p.dataset.i], href = it && map[it.id], r = p.parentElement;
+      if (!href || r.querySelector(':scope > .up-els')) return;
+      const a = document.createElement('a'); a.className = 'up-els'; a.href = href; a.setAttribute('aria-label', 'Elsword'); a.innerHTML = ELS_SVG;
+      a.addEventListener('click', e => { e.stopPropagation(); egg(e, a); });
+      r.classList.add('up-elsr'); r.classList.toggle('up-els-end', p === r.lastElementChild || !p.nextElementSibling || !p.nextElementSibling.classList.contains('s-ph'));
+      r.appendChild(a); elsPlace(r);
+      if (FX.calm) a.classList.add('up-in'); else UP.reveal(a, () => a.classList.add('up-in'));
+    });
+  }
+  if ('ResizeObserver' in window) { let te = 0; new ResizeObserver(() => { clearTimeout(te); te = setTimeout(() => tl.querySelectorAll('.s-row.up-elsr').forEach(elsPlace), 120); }).observe(tl); }
 
   /* light under the pointer (fine pointers) and a short pool under the finger on touch:
      only in chapter 7, Time to Party (owner's choice); the rest of the story stays without it */
