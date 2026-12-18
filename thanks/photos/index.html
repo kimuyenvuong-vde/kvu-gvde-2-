@@ -515,8 +515,8 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 /* the ":)" egg: a stage light in the rave's two colours, a tilt, and an iris into the dark */
 .egg { display: inline-block; transition: transform 520ms var(--up-spring, cubic-bezier(.34,1.56,.64,1)); }
 .egg:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
-@media (hover: hover) { .egg:hover { transform: rotate(8deg); animation: up-egg 3s ease-in-out infinite; } }
-.egg:focus-visible { transform: rotate(8deg); animation: up-egg 3s ease-in-out infinite; }
+@media (hover: hover) { .egg:hover { transform: rotate(-3deg); animation: up-egg 3s ease-in-out infinite; } }
+.egg:focus-visible { transform: rotate(-3deg); animation: up-egg 3s ease-in-out infinite; }
 @keyframes up-egg {
   0%, 100% { color: rgb(236 92 170); text-shadow: 0 0 10px rgb(196 40 120 / .9), 0 0 30px rgb(196 40 120 / .55), 0 0 60px rgb(122 48 170 / .35); }
   50% { color: rgb(178 120 236); text-shadow: 0 0 10px rgb(122 48 170 / .95), 0 0 30px rgb(122 48 170 / .6), 0 0 60px rgb(196 40 120 / .35); }
@@ -1303,7 +1303,8 @@ function fillName(el, name) {
   const m = /^(.*\S)\s*:\)$/.exec(name || '');
   if (!m) { el.textContent = name; return el; }
   el.textContent = m[1] + ' ';
-  const a = document.createElement('a'); a.className = 'egg'; a.href = '../rave/index.html'; a.textContent = ':)';
+  /* the owner's words: ":) afterparty?" is one link, the whole of it clickable */
+  const a = document.createElement('a'); a.className = 'egg'; a.href = '../rave/index.html'; a.textContent = ':) afterparty?'; a.style.whiteSpace = 'nowrap';
   a.addEventListener('click', e => { e.stopPropagation(); try { UPS.egg(e, a); } catch (_) {} });
   el.appendChild(a); return el;
 }
