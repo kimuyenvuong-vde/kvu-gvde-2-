@@ -37,6 +37,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 
 .now { font: italic 400 16px/1.2 'Cormorant Garamond', serif; color: var(--dim); opacity: 0; transform: translateY(-4px); transition: opacity 1.2s var(--out), transform 1.2s var(--out); white-space: nowrap; }
 .now.show { opacity: 1; transform: none; }
 @media (max-width: 520px) { .now { display: none; } }
+/* while the music plays muted (the browser waits for a first tap), a quiet hint next to the music button */
+.sound-hint { font: italic 400 16px/1.2 'Cormorant Garamond', serif; color: var(--ink); white-space: nowrap; opacity: 0; transform: translateX(6px); transition: opacity 1s var(--out), transform 1s var(--out); pointer-events: none; }
+body.waiting .sound-hint { opacity: .85; transform: none; animation: breathe 3.2s ease-in-out 1.2s infinite; }
+body.calm .sound-hint { animation: none; }
+body.waiting .music-btn { border-color: rgba(217,174,82,.7); }
+.pv { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; z-index: -1; }
 
 main { position: relative; z-index: 2; }
 .track { position: relative; }
@@ -88,7 +94,11 @@ body.waiting .tap { display: block; }
 body.in-film .night { opacity: 1; transform: none; }
 .clock { font: 500 15px/1 Cinzel, serif; letter-spacing: .16em; color: var(--ink); min-width: 4.2em; }
 .dots { display: flex; gap: 7px; }
-.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: .18; }
+.dots i { --k: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--c); opacity: calc(.2 + .8 * var(--k));
+  box-shadow: 0 0 calc(2px + 9px * var(--k)) calc(1px * var(--k)) var(--c); transform: scale(calc(1 + .35 * var(--k))); }
+/* the four beats of the bar in rave colours: 1 red, 2 blue, 3 green, 4 gold */
+.dots i:nth-child(1) { --c: #ff2d55; } .dots i:nth-child(2) { --c: #2f7bff; } .dots i:nth-child(3) { --c: #2bff88; } .dots i:nth-child(4) { --c: #ffc53d; }
+body.calm .dots i { --k: .25; }
 .line { flex: 1; height: 1px; background: rgba(217,174,82,.18); position: relative; }
 .line i { position: absolute; inset: 0; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; opacity: .7; }
 @media (min-width: 760px) { .night { bottom: calc((var(--lb, 0px) - 15px) / 2); } }
@@ -132,6 +142,8 @@ body.in-film .night { opacity: 1; transform: none; }
 .calm-grid figcaption span { display: block; font: italic 400 16px/1.4 'Cormorant Garamond', serif; letter-spacing: 0; color: rgba(243,233,247,.8); }
 .calm-cap { max-width: 40ch; margin: 18px auto 0; text-align: center; }
 
+.snap { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+html.snap-hold { scroll-snap-type: y mandatory; }
 /* === the ride home: the last scene, a cinema screen in the dark === */
 .ride-stage { background: #050407; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ride-screen { position: relative; width: min(84vw, 70svh * 1.6623); aspect-ratio: 640 / 385; background: #000; overflow: hidden; clip-path: inset(50% 0 50% 0); will-change: clip-path, transform; box-shadow: 0 40px 120px -50px rgba(0,0,0,.9); }
@@ -185,6 +197,7 @@ body.calm .tap { animation: none; }
   <a href="../photos/index.html">&larr; Photos</a>
   <div class="right">
     <span class="now" id="now-playing"></span>
+    <span class="sound-hint" aria-hidden="true">Tap for sound</span>
     <span class="music-wrap"><i class="music-pulse" id="music-pulse" aria-hidden="true"></i><button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button></span>
   </div>
 </nav>
@@ -201,7 +214,7 @@ body.calm .tap { animation: none; }
         <p class="kick">The afterparty</p>
         <h1 id="title" aria-label="You found it">You found it</h1>
         <p class="sub">For the ones who were there from the first dance until the lights came on.</p>
-        <p class="tap">Tap anywhere to start the music</p>
+        <p class="tap">Tap anywhere for sound</p>
         <p class="hint" id="hint">Turn it up and scroll<i></i></p>
       </div>
     </div>
@@ -232,6 +245,8 @@ var ACTS = [
   { n: 'VI', t: 'Until the lights came on', a: 20, b: 22 }
 ];
 
+/* where a captioned print comes to rest (its own scroll clock: 0.3 is fully developed) */
+var CAP_AT = 0.3;
 /* captions the owner writes per photo, keyed by the photo's id (P[i][0]): { title: '...', text: '...' }. Empty until they are written */
 var CAPTIONS = {"b41f0a3d6d": {"title": "", "text": "haha wat is dit"}, "b84d10adf5": {"title": "", "text": "10/10 classy"}, "c7a3a17024": {"title": "Ging hier al fout", "text": "Maar alsnog Soju doorpakken"}, "c99fdd45fd": {"title": "", "text": "Cin cin gang"}, "cc44302903": {"title": "Hahahahhaa", "text": "hahahahaha"}, "cee8964762": {"title": "", "text": "Love y'all"}, "p/r20260829223840.jpg": {"title": "", "text": "Hella Tuff"}, "p/r20260829230911.jpg": {"title": "Gangsters", "text": ""}, "p/r20260829230918.jpg": {"title": "", "text": "Jobba gaat tt hard"}, "p/r20260829231021.jpg": {"title": "Leuke lach", "text": "behalve matiri"}, "p/r20260829231028.jpg": {"title": "", "text": "Dae Hyun Baas."}, "p/r20260829231113.jpg": {"title": "", "text": "Silencio"}, "p/r20260829231121.jpg": {"title": "", "text": "Voordat je wordt geslimed"}, "p/r20260829234604.jpg": {"title": "", "text": "Zakelijk"}, "p/r20260829234612.jpg": {"title": "", "text": "Minder zakelijk"}, "p/r20260830003847.jpg": {"title": "", "text": "D'r af XDD"}};
 function capFor(i) { var c = CAPTIONS[P[i][0]]; return c && (c.title || c.text) ? c : null; }
@@ -506,15 +521,20 @@ var acts = ACTS.map(function (A, ai) {
     note = el('p', 'act-note'); note.innerHTML = '<b>The floor</b>Every tile is a photo of the night, and together they make the group.<br>' + (fine ? 'Move over the floor, click and your light lands on the beat.' : 'Touch the floor and your light lands on the beat.'); stage.appendChild(note);
     floorBtn = el('button', 'floor-btn', 'Light the whole floor'); floorBtn.type = 'button'; floorBtn.setAttribute('aria-pressed', 'false'); stage.appendChild(floorBtn);
   }
-  var caps = [];
-  for (var ci = A.a; ci < A.b; ci++) { var cp = calm ? null : makeCap(ci); if (cp) { stage.appendChild(cp.el); stage.appendChild(cp.sr); } caps.push(cp); }
+  var caps = [], snaps = [];
+  for (var ci = A.a; ci < A.b; ci++) {
+    var cp = calm ? null : makeCap(ci); if (cp) { stage.appendChild(cp.el); stage.appendChild(cp.sr); } caps.push(cp);
+    /* a soft stop for a photo with a caption: a snap point where the print is fully developed and its caption is landing.
+       It only holds while the caption has not been seen (see the engine's snap brake) */
+    if (cp) { var sp = el('i', 'snap'); sp.setAttribute('aria-hidden', 'true'); sp.style.top = 'calc(var(--sv) * ' + ((Math.round((U + 1) * 100) - 100) * (0.75 + (ci - A.a) + CAP_AT) / U).toFixed(2) + ')'; sec.appendChild(sp); snaps.push({ el: sp, cap: cp, y: 0, seen: false, restT: 0 }); }
+  }
   sec.appendChild(stage);
   /* the calm version: the same photos as a still, quiet grid */
   var grid = el('div', 'calm-grid calm-only');
   for (var i = A.a; i < A.b; i++) { var f = el('figure'), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = P[i][1]; im.height = P[i][2]; if (calm) im.src = src(i); f.appendChild(im); var fc = el('figcaption', null, P[i][3]); calmCap(i, fc); f.appendChild(fc); grid.appendChild(f); }
   sec.appendChild(grid);
   main.appendChild(sec);
-  return { A: A, ai: ai, N: N, U: U, el: sec, stage: stage, head: head, note: note, floorBtn: floorBtn, caps: caps, p: -1, top: 0, h: 0, inFlag: false, lastHead: -1, lastNote: -1, lastEnd: -1 };
+  return { A: A, ai: ai, N: N, U: U, el: sec, stage: stage, head: head, note: note, floorBtn: floorBtn, caps: caps, snaps: snaps, p: -1, top: 0, h: 0, inFlag: false, lastHead: -1, lastNote: -1, lastEnd: -1 };
 });
 /* the hero photo may have a caption too: it shows once the light has opened the whole photo */
 var heroCap = calm ? null : makeCap(0);
@@ -610,6 +630,40 @@ if (!calm) (function () {
   var hsla = function (h, s, l, a) { return 'hsla(' + (h | 0) + ',' + s + '%,' + l + '%,' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; };
 
   /* ---------- measure (only on width changes and at start; never inside the scroll path) ---------- */
+  /* ---------- the soft stop at a captioned photo ----------
+     While the page comes down towards a captioned print whose caption has not landed yet, the page snaps (mandatory) to that
+     print's anchor, so a swipe that would pass it comes to rest there; a fast swipe is caught the same way. Once the
+     caption has fully landed (or after a short rest), the hold is released and the next swipe goes on freely. Scrolling
+     up never holds, and a caption that is already shown never holds again. */
+  var SNAPS = [], holding = null;
+  /* a caption that has been seen is no longer a snap point, so nothing can ever pull the page back to it */
+  function retire(sn) { if (sn.seen) return; sn.seen = true; sn.el.style.scrollSnapAlign = 'none'; }
+  function setHold(sn) { if (sn === holding) return; holding = sn; document.documentElement.classList.toggle('snap-hold', !!sn); }
+  var lastSY = 0;
+  function snapCheck() {
+    if (!SNAPS.length) return;
+    var y = scrollY, H = vh || innerHeight, down = y > lastSY; lastSY = y;
+    if (holding && y < holding.y - H * 1.1) setHold(null);
+    if (holding || !down) return;
+    for (var i = 0; i < SNAPS.length; i++) {
+      var sn = SNAPS[i]; if (sn.seen) continue;
+      /* passed without a stop (a jump, a restored scroll position): it must not pull the page back up */
+      if (sn.y < y - 2) { retire(sn); continue; }
+      if (y >= sn.y - H * 0.9) { setHold(sn); }
+      break;
+    }
+  }
+  function snapStep() {
+    var sn = holding; if (!sn) return;
+    var c = sn.cap, now = performance.now();
+    if (c && c.on && c.landAt && now >= c.landAt) { retire(sn); setHold(null); return; }
+    /* at rest at the anchor: never longer than 3.2 s; at rest anywhere else while holding: let go after 1.2 s */
+    var atA = Math.abs(scrollY - sn.y) <= 3;
+    if (Math.abs(scrollY - (sn.lastY == null ? -1 : sn.lastY)) < 0.5) { if (!sn.restT) sn.restT = now; if (now - sn.restT > (atA ? 3200 : 1200)) { retire(sn); setHold(null); } }
+    else sn.restT = 0;
+    sn.lastY = scrollY;
+  }
+  addEventListener('scroll', snapCheck, { passive: true });
   function measure() {
     vw = innerWidth; vh = heroStage.clientHeight || innerHeight; desk = vw >= 760;
     var chc = cv.clientHeight || innerHeight;
@@ -623,6 +677,7 @@ if (!calm) (function () {
     var sy = scrollY;
     tracks.forEach(function (t) { var r = t.el.getBoundingClientRect(); t.top = r.top + sy; t.h = t.el.offsetHeight; t.travel = Math.max(1, t.h - vh); });
     filmTop = acts[0].top; filmEnd = acts[acts.length - 1].top + acts[acts.length - 1].travel;
+    SNAPS = []; acts.forEach(function (T) { T.snaps.forEach(function (sn) { sn.y = Math.round(sn.el.getBoundingClientRect().top + sy); SNAPS.push(sn); }); });
     heroMeasure(); FL.built = false;
   }
 
@@ -935,6 +990,8 @@ if (!calm) (function () {
     if (c.lit) { c.el.classList.remove('lit', 'set'); void c.el.offsetWidth; }
     c.el.classList.add('lit', 'on'); c.lit = true; c.on = true; clearTimeout(c.off); clearTimeout(c.done);
     c.done = setTimeout(function () { if (c.on) c.el.classList.add('set'); }, (tl + 0.4 + c.words.length * 0.07 + 1.1) * 1000);
+    /* when the last word has risen: the soft stop lets go then */
+    c.landAt = performance.now() + (tl + (c.words.length ? 0.4 + (c.words.length - 1) * 0.07 + 0.9 : 0.8)) * 1000;
   }
   function capStep(c, show, r, side) {
     if (!c) return;
@@ -951,7 +1008,7 @@ if (!calm) (function () {
       if (q < -0.25 || q > 1.1) continue;
       want(A.a + i);
       drawPrint(A.a + i, q, desk ? (i % 2 ? 1 : -1) : 0);
-      if (T.caps[i]) { var sl = desk ? (i % 2 ? 1 : -1) : 0; capStep(T.caps[i], q > 0.12 && q < 0.68 && IM[A.a + i] && IM[A.a + i].ok, photoRect(A.a + i, sl), sl); }
+      if (T.caps[i]) { var sl = desk ? (i % 2 ? 1 : -1) : 0; capStep(T.caps[i], q > -0.02 && q < 0.68 && IM[A.a + i] && IM[A.a + i].ok, photoRect(A.a + i, sl), sl); }
       if (q > -0.05) clockI = A.a + i;
     }
     for (var j = 0; j < N; j++) { if (u > j - 1.5) want(A.a + j); var qj = u - 0.75 - j; if (T.caps[j] && T.caps[j].on && (qj < -0.25 || qj > 1.1)) capStep(T.caps[j], false); }
@@ -1226,7 +1283,7 @@ if (!calm) (function () {
     fpsA = damp(fpsA, 1 / dt, 2, dt);
     MUS.update(now, dt);
     if (!cw) return;
-    handStep(dt);
+    handStep(dt); snapStep();
     var sY = scrollY;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, cw, chh);
@@ -1279,10 +1336,13 @@ if (!calm) (function () {
     if (Math.abs(hcO - lastCopy) > 0.003 || (hcO === 0 && lastCopy !== 0)) { lastCopy = hcO; heroCopy.style.opacity = hcO.toFixed(3); heroCopy.style.transform = 'translate3d(0,' + (-(1 - hcO) * 40).toFixed(1) + 'px,0)'; }
     if (dom && dom !== hero && dom.clockI != null) { var ck = P[dom.clockI][3]; if (ck !== lastClock) { lastClock = ck; clockEl.textContent = ck; if (clockEl.animate) clockEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); } }
     if (document.body.classList.contains('in-film')) {
-      var m = MUS.maps[S.track], bi = Math.floor(((S.beat - (m ? m.down : 0)) % 4 + 4) % 4);
+      /* with the music: the dot of the current beat of the bar lights on that beat and decays, from the beat map.
+         Without it: a slow, soft wave through the four (the same on every device) */
+      var m = MUS.maps[S.track], bi = Math.floor(((S.beat - (m ? m.down : 0)) % 4 + 4) % 4), rt = now / 1000;
       for (var di = 0; di < 4; di++) {
-        var v = S.on > 0.5 && di === bi ? 0.18 + 0.62 * S.beatE : 0.18;
-        if (Math.abs(v - lastDots[di]) > 0.01) { lastDots[di] = v; dots[di].style.opacity = v.toFixed(2); }
+        var bv = di === bi ? 0.1 + 0.9 * S.beatE : 0, rv = 0.16 * (0.5 + 0.5 * Math.sin(rt * 1.3 - di * 0.9));
+        var v = S.on * bv + (1 - S.on) * rv;
+        if (Math.abs(v - lastDots[di]) > 0.01) { lastDots[di] = v; dots[di].style.setProperty('--k', v.toFixed(2)); }
       }
       var lp = clamp((sY - filmTop) / (filmEnd - filmTop)); if (Math.abs(lp - lastLine) > 0.0005) { lastLine = lp; lineEl.style.transform = 'scaleX(' + lp.toFixed(4) + ')'; }
     }
@@ -1323,7 +1383,7 @@ if (!calm) (function () {
     if (e.target !== audio) return;
     track = (track + 1) % TRACKS.length; SONG_TITLE = TRACKS[track][1];
     audio.src = TRACKS[track][0];
-    audio.play().then(function () { playing = true; reflectOn(); }).catch(function () {});
+    audio.play().then(function () { if (playing) reflectOn(); }).catch(function () {});
   }
   audio.addEventListener('ended', onEnded);
 
@@ -1423,43 +1483,107 @@ if (!calm) (function () {
   }
 
 
-  function fadeIn() {
-    audio.volume = 0;
-    var step = 0;
-    var timer = setInterval(function () {
-      step += 1;
-      var v = Math.min(TARGET_VOLUME, (step / 40) * TARGET_VOLUME);
-      audio.volume = v;
-      if (v >= TARGET_VOLUME) clearInterval(timer);
-    }, 60);
+  /* volume ramps: on the element where its volume works, and on its WebAudio gain where there is one (iOS) */
+  var volT = 0;
+  function rampVol(to, ms, done) {
+    clearInterval(volT);
+    var g = RA && RA.gain(audio), c = RA && RA.ctx();
+    if (g && c) { var n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(to, n + ms / 1000); }
+    var from = audio.volume / TARGET_VOLUME, step = 0, steps = Math.max(1, Math.round(ms / 30));
+    if (!volumeWorks || ms <= 0) { if (volumeWorks) audio.volume = to * TARGET_VOLUME; if (done) setTimeout(done, ms); return; }
+    volT = setInterval(function () {
+      step += 1; var k = step / steps; audio.volume = Math.max(0, Math.min(1, (from + (to - from) * k) * TARGET_VOLUME));
+      if (step >= steps) { clearInterval(volT); if (done) done(); }
+    }, 30);
   }
+  function fadeIn(ms) { audio.volume = 0; setGain(audio, 0); rampVol(1, ms || 2400); }
 
+  /* The sound needs a first tap (iOS Safari and Chrome on Android, or any browser without autoplay permission; a scroll
+     or swipe does not count). Until then the song plays muted, so the lights, the dots and the photos already move on its
+     beat, and a quiet "tap for sound" waits next to the music button. The first real tap anywhere unmutes it. */
+  var keepMute = audio.muted;   /* ?debug keeps it silent */
+  var preview = false, gestureOn = false, GEV = ['pointerup', 'touchend', 'click', 'keydown'], tx = 0, ty = 0;
+  /* the muted preview runs in a hidden <video> of the same song: browsers that refuse a muted <audio> (Chrome on Android)
+     still allow a muted, inline video. The visuals follow its clock until the tap hands over to the real music element. */
+  var pv = null;
+  function pvOn() { return !!pv && !pv.paused && !pv.ended; }
+  function tryPreview() {
+    if (!RA || playing) return;
+    if (!pv) {
+      pv = document.createElement('video'); pv.className = 'pv'; pv.muted = true; pv.defaultMuted = true; pv.playsInline = true; pv.preload = 'auto';
+      pv.setAttribute('muted', ''); pv.setAttribute('playsinline', ''); pv.setAttribute('webkit-playsinline', ''); pv.setAttribute('aria-hidden', 'true'); pv.tabIndex = -1;
+      pv.addEventListener('ended', function () {
+        if (playing) return;
+        track = (track + 1) % TRACKS.length; SONG_TITLE = TRACKS[track][1]; audio.src = TRACKS[track][0]; pv.src = TRACKS[track][0];
+        pv.play().catch(function () {});
+      });
+      document.body.appendChild(pv);
+    }
+    if (pv.getAttribute('src') !== TRACKS[track][0]) pv.src = TRACKS[track][0];
+    RA.lead(pv);
+    var pr = pv.play();
+    if (pr && pr.then) pr.then(function () { if (playing) { pv.pause(); RA.lead(audio); } else preview = true; }).catch(function () { preview = false; RA.lead(audio); });
+  }
+  function stopPreview() { if (pv) pv.pause(); preview = false; if (RA) RA.lead(audio); }
+  function touchStart(e) { var t = e.touches && e.touches[0]; if (t) { tx = t.clientX; ty = t.clientY; } }
+  function onGesture(e) {
+    if (playing) { listen(false); return; }
+    /* the end of a swipe is no tap: wait for one */
+    if (e.type === 'touchend') { var t = e.changedTouches && e.changedTouches[0]; if (t && Math.abs(t.clientX - tx) + Math.abs(t.clientY - ty) > 12) return; }
+    var ua = navigator.userActivation; if (ua && !ua.isActive) return;
+    if (e.target && e.target.closest && e.target.closest('#music-btn')) return;   /* the button does it itself */
+    startMusic();
+  }
+  function listen(on) {
+    if (on === gestureOn) return; gestureOn = on;
+    GEV.forEach(function (ev) { (on ? addEventListener : removeEventListener)(ev, onGesture, { capture: true, passive: true }); });
+    (on ? addEventListener : removeEventListener)('touchstart', touchStart, { capture: true, passive: true });
+    document.body.classList.toggle('waiting', on);
+  }
   function startMusic() {
-    audio.play().then(function () { playing = true; reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn(); }).catch(function () {});
+    audio.muted = keepMute; spare.muted = keepMute;
+    /* the song goes on from where the preview is */
+    if (pvOn()) { try { audio.currentTime = pv.currentTime + 0.12; } catch (_) {} }
+    var pr = audio.play();
+    var ok = function () { playing = true; stopPreview(); listen(false); reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn(); };
+    if (pr && pr.then) pr.then(ok).catch(function () { playing = false; listen(true); if (!pvOn()) tryPreview(); });
+    else ok();
   }
 
   window.toggleMusic = function () {
-    if (playing) { playing = false; abort(); audio.pause(); reflectOff(); }
+    if (playing) { playing = false; stopPreview(); abort(); audio.pause(); reflectOff(); }
     else { startMusic(); }
   };
 
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { abort(); if (!audio.paused) audio.pause(); }
-    else if (playing) { audio.play().catch(function () {}); }
-  });
+  /* Off the tab, no sound: a short fade, then pause. Back on the tab: it goes on (with a fade) only if it was playing
+     before. The visuals follow the song's own clock, so they are on the beat again at once. */
+  var resume = 0;   /* 0 nothing, 1 the music, 2 the muted preview */
+  function away() {
+    if (resume) return;
+    if (!playing) { if (pvOn()) { resume = 2; pv.pause(); } return; }
+    if (audio.paused) return;
+    resume = 1; abort();
+    rampVol(0, 250, function () { if (resume) audio.pause(); });
+  }
+  function back() {
+    if (document.hidden || !resume) return;
+    var r = resume; resume = 0;
+    if (r === 2) { if (!playing) tryPreview(); return; }
+    clearInterval(volT); audio.volume = 0; setGain(audio, 0);
+    var pr = audio.play();
+    if (pr && pr.then) pr.then(function () { rampVol(1, 700); }).catch(function () { playing = false; reflectOff(); listen(true); tryPreview(); });
+    else rampVol(1, 700);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) away(); else back(); });
+  addEventListener('pagehide', away);
+  addEventListener('pageshow', back);
+  window.__music = { state: function () { return { playing: playing, preview: preview, paused: audio.paused, pv: pvOn(), pvT: pv ? +pv.currentTime.toFixed(2) : null, muted: audio.muted, waiting: document.body.classList.contains('waiting'), resume: resume, vol: +audio.volume.toFixed(2), t: +audio.currentTime.toFixed(2) }; } };
 
-  audio.play().then(function () {
+  var first = document.hidden ? null : audio.play();
+  if (first && first.then) first.then(function () {
     playing = true; reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn();
-  }).catch(function () {
-    document.body.classList.add('waiting');
-    var events = ['click', 'keydown', 'touchend'];
-    function onInteract(e) {
-      if (e && e.target && e.target.closest && e.target.closest('#music-btn')) return;
-      startMusic();
-      events.forEach(function (ev) { document.removeEventListener(ev, onInteract); });
-    }
-    events.forEach(function (ev) { document.addEventListener(ev, onInteract, { passive: true }); });
-  });
+  }).catch(function () { listen(true); tryPreview(); });
+  else if (!first) { listen(true); resume = 2; }
 })();
 </script>
 </body>
