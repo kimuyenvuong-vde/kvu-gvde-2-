@@ -182,6 +182,7 @@ body.calm .act-note, body.calm .floor-btn { display: none; }
 body.calm .tap { animation: none; }
 .calm-hero { position: absolute; inset: 0; overflow: hidden; }
 .calm-hero img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.5) saturate(.85); }
+@media (max-aspect-ratio: 19/20) { .calm-hero img { object-fit: contain; object-position: 55% 38%; } }   /* phones: the whole group in view, as in the lantern hero */
 .calm-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(196,40,120,.18), transparent 60%), linear-gradient(transparent 40%, rgba(5,4,7,.9)); }
 .calm-grid { max-width: 1100px; margin: 0 auto; padding: 0 22px 4vh; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
 .calm-grid figure { margin: 0; }
@@ -732,8 +733,28 @@ if (!calm) (function () {
   function heroMeasure() {
     if (!H.img || !cw) return;
     var iw = H.img.naturalWidth, ih = H.img.naturalHeight, s = Math.max(cw / iw, SH / ih), dw = iw * s, dh = ih * s;
-    H.cover = [clamp(cw / 2 - 0.5 * dw, cw - dw, 0), clamp(SH * 0.44 - 0.42 * dh, SH - dh, 0), dw, dh];
-    H.COLOR = mk(cw, SH); var cc = H.COLOR.getContext('2d'); cc.drawImage(H.img, H.cover[0], H.cover[1], dw, dh);
+    /* tall screens (phones): a plain cover would cut off the friends on both ends, so zoom out until the whole line
+       of them fits (they span about 21% to 89% of the photo; 82% of its width stays in view, centred on them),
+       and fill the space above and below with a soft, dark, blurred copy of the same photo */
+    var zoomOut = cw / SH < 0.95;
+    if (zoomOut) { s = Math.min(s, Math.max(cw / (iw * 0.82), SH * 0.34 / ih)); dw = iw * s; dh = ih * s; }
+    H.cover = zoomOut
+      ? [clamp(cw / 2 - 0.55 * dw, cw - dw, 0), Math.max(0, SH * 0.38 - 0.5 * dh), dw, dh]
+      : [clamp(cw / 2 - 0.5 * dw, cw - dw, 0), clamp(SH * 0.44 - 0.42 * dh, SH - dh, 0), dw, dh];
+    H.COLOR = mk(cw, SH); var cc = H.COLOR.getContext('2d');
+    if (zoomOut) {
+      /* the backdrop: the photo as a cover, shrunk to a few pixels and stretched back (a blur that works everywhere), dimmed */
+      var bs = Math.max(cw / iw, SH / ih), bw = Math.max(2, Math.round(cw / 24)), bh = Math.max(2, Math.round(SH / 24));
+      var bc = mk(bw, bh), bx = bc.getContext('2d'); bx.drawImage(H.img, (cw - iw * bs) / 2 / 24, (SH - ih * bs) / 2 / 24, iw * bs / 24, ih * bs / 24);
+      cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high'; cc.drawImage(bc, 0, 0, cw, SH);
+      cc.fillStyle = 'rgba(5,4,7,.55)'; cc.fillRect(0, 0, cw, SH);
+      /* the photo itself, its top and bottom edges feathered into the backdrop */
+      var ph = mk(Math.ceil(dw), Math.ceil(dh)), px = ph.getContext('2d'); px.drawImage(H.img, 0, 0, dw, dh);
+      var fe = px.createLinearGradient(0, 0, 0, dh), f = Math.min(0.14, 60 * scale / dh);
+      fe.addColorStop(0, 'rgba(0,0,0,0)'); fe.addColorStop(f, '#000'); fe.addColorStop(1 - f, '#000'); fe.addColorStop(1, 'rgba(0,0,0,0)');
+      px.globalCompositeOperation = 'destination-in'; px.fillStyle = fe; px.fillRect(0, 0, dw, dh);
+      cc.drawImage(ph, H.cover[0], H.cover[1]);
+    } else cc.drawImage(H.img, H.cover[0], H.cover[1], dw, dh);
     if (canScreen) { cc.globalCompositeOperation = 'screen'; cc.globalAlpha = 0.24; cc.drawImage(H.COLOR, 0, 0); cc.globalAlpha = 1; cc.globalCompositeOperation = 'source-over'; }
     /* the dark room: almost black, cold, grey; only the faintest shapes */
     H.GRAY = mk(cw, SH); var g = H.GRAY.getContext('2d'); g.drawImage(H.COLOR, 0, 0);
