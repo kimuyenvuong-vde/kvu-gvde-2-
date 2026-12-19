@@ -791,6 +791,23 @@ var smooth = function (t) { return t * t * (3 - 2 * t); };
 var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
 var inOutCubic = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 var $ = function (id) { return document.getElementById(id); };
+/* haptics: a light buzz at the big moments. Android vibrates once the visitor has tapped the page; iOS (no vibrate) gets a
+   system tick from a hidden switch, only inside a real tap. Off for reduced motion, rate-limited, never before the first tap. */
+var haptic = (function () {
+  var last = 0, sw = null, P = { tick: 8, land: 14, thump: [0, 24, 40, 18], boom: [0, 40, 50, 30, 50, 60], loot: [0, 18, 60, 18, 60, 18, 90, 50] };
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function iosTick() {
+    if (!sw) { sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true'); sw.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; sw.appendChild(i); document.body.appendChild(sw); }
+    sw.click();
+  }
+  return function (kind, inTap) {
+    if (still || document.hidden) return; var ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return;
+    var now = performance.now(); if (now - last < 70) return; last = now;
+    try { if (navigator.vibrate) navigator.vibrate(P[kind] || 10); else if (inTap) iosTick(); } catch (_) {}
+  };
+})();
+window.elsHaptic = haptic;
 var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 var NS = 'http://www.w3.org/2000/svg';
 var sv = function (tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -884,7 +901,7 @@ if (!calm && 'IntersectionObserver' in window) {
   cards.forEach(function (c) { cio.observe(c); });
 } else cards.forEach(function (c) { c.classList.add('in'); });
 /* on touch, a tap selects a card like a class pick */
-cards.forEach(function (c) { c.addEventListener('click', function () { cards.forEach(function (o) { o.classList.toggle('sel', o === c && !c.classList.contains('sel')); }); }); });
+cards.forEach(function (c) { c.addEventListener('click', function () { elsHaptic('tick', true); cards.forEach(function (o) { o.classList.toggle('sel', o === c && !c.classList.contains('sel')); }); }); });
 
 /* the class bar on the title: the cursor walks one class every two beats (every second when the music is off) */
 var clsLis = [].slice.call($('classes').children), clsCur = -1;
@@ -955,12 +972,12 @@ var clearSec = $('clear'), mapEl = $('map'), mapNodes = [].slice.call(mapEl.quer
 /* the clear screen plays once it is in view */
 var maxCombo = 0;
 var clearAt = 0;
-function clearGo() { if (clearSec.classList.contains('go')) return; clearAt = performance.now(); $('maxc').textContent = 'x' + maxCombo; clearSec.classList.add('go'); }
+function clearGo() { if (clearSec.classList.contains('go')) return; clearAt = performance.now(); $('maxc').textContent = 'x' + maxCombo; clearSec.classList.add('go'); elsHaptic('boom'); }
 if (!calm) addSnap(clearSec, '0px', function (now) { return clearAt && now > clearAt + 2600; });
 if (calm) { $('maxc').textContent = 'x77'; clearSec.classList.add('go'); }
 else if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) clearGo(); }); }, { threshold: 0.25 }).observe(clearSec);
 else clearGo();
-$('replay').addEventListener('click', function () {
+$('replay').addEventListener('click', function () { elsHaptic('tick', true);
   clearSec.classList.remove('go'); clearAt = 0; startDone = false; startAt = 0; tracks.forEach(function (T) { T.cutDone = false; T.cutAt = 0; T.rMax = 0; T.landed = false; T.last = {}; if (T.cap) capOff(T.cap); }); snapsReset();
   window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
 });
@@ -1076,7 +1093,7 @@ function photoFrame(T, p, now) {
   /* the print lands: a hit, numbers, the caption */
   var land = (T.cap ? r >= 0.4 : r >= 1) && e < 0.5;
   if (land && !T.landed) {
-    T.landed = true;
+    T.landed = true; elsHaptic(T.cap ? 'land' : 'tick');
     if (T.raw > T.prevRaw - 0.0001) addCombo(1);
     if (T.cap) capFire(T.cap);
   }
@@ -1096,7 +1113,7 @@ function bossFrame(T, p, now) {
   if (hp <= 0) { lay = 0; frac = 0; }
   if (lay !== L.lay) {
     var forward = T.raw >= T.prevRaw;
-    if (L.lay != null && lay < L.lay && forward && lay >= 0) { T.hitT = now; if (lay % 5 === 0) { var mr = T.med.getBoundingClientRect(); if (mr.width) fxSlash(mr.left + mr.width / 2, mr.top + mr.height / 2, Math.max(mr.width, 200)); } }
+    if (L.lay != null && lay < L.lay && forward && lay >= 0) { T.hitT = now; elsHaptic(lay % 5 === 0 ? 'land' : 'tick'); if (lay % 5 === 0) { var mr = T.med.getBoundingClientRect(); if (mr.width) fxSlash(mr.left + mr.width / 2, mr.top + mr.height / 2, Math.max(mr.width, 200)); } }
     L.lay = lay;
     T.hp.style.setProperty('--hf', HPC[(Math.max(lay, 1) - 1) % HPC.length]);
     T.hp.style.setProperty('--hb', lay > 1 ? HPC[(lay - 2) % HPC.length] : '#1a1a22');
@@ -1113,9 +1130,9 @@ function bossFrame(T, p, now) {
   T.hit.style.opacity = (shake * 0.9).toFixed(3);
   if (dead && !T.dead && T.raw >= T.prevRaw) {
     T.dead = true; T.deadAt = now; T.def.classList.remove('go'); void T.def.offsetWidth; T.def.classList.add('go');
-    var mr2 = T.med.getBoundingClientRect(); fxShatter(mr2.left + mr2.width / 2, mr2.top + mr2.height / 2, mr2.width / 2); addBig(10);
+    var mr2 = T.med.getBoundingClientRect(); fxShatter(mr2.left + mr2.width / 2, mr2.top + mr2.height / 2, mr2.width / 2); addBig(10); elsHaptic('boom');
     dmg(mr2.left + mr2.width / 2, mr2.top + mr2.height * 0.3 - 30, 'Critical', 'word', 0); dmg(mr2.left + mr2.width / 2, mr2.top + mr2.height * 0.3, '9,999,999', 'crit', 140);
-    clearTimeout(T.lootT); T.lootT = setTimeout(function () { if (!T.dead) return; T.stg.classList.add('looted'); T.loot.classList.remove('go'); void T.loot.offsetWidth; T.loot.classList.add('go'); if (window.elsSfx) window.elsSfx('loot'); }, 1100);
+    clearTimeout(T.lootT); T.lootT = setTimeout(function () { if (!T.dead) return; T.stg.classList.add('looted'); T.loot.classList.remove('go'); void T.loot.offsetWidth; T.loot.classList.add('go'); if (window.elsSfx) window.elsSfx('loot'); elsHaptic('loot'); }, 1100);
   } else if (!dead && T.dead && p < 0.76) { T.dead = false; T.def.classList.remove('go'); clearTimeout(T.lootT); T.loot.classList.remove('go'); T.stg.classList.remove('looted'); }
   if (dead && !T.dead) { T.dead = true; T.deadAt = now - 5000; T.def.classList.add('go'); T.stg.classList.add('looted'); T.loot.classList.add('go'); }
   T.def.style.opacity = (1 - ex).toFixed(3); T.loot.style.opacity = (1 - ex).toFixed(3);
@@ -1152,7 +1169,7 @@ function castSkill(T) {
 var startDone = false, startAt = 0, dstart = $('dstart');
 function dungeonStart() {
   if (startDone || calm) return; startDone = true; startAt = performance.now();
-  dstart.classList.remove('go'); void dstart.offsetWidth; dstart.classList.add('go');
+  dstart.classList.remove('go'); void dstart.offsetWidth; dstart.classList.add('go'); elsHaptic('thump');
   setTimeout(function () { dstart.classList.remove('go'); }, 2900);
 }
 var startArm = scrollY < innerHeight * 0.5;   /* a visit restored further down the page does not play it */
@@ -1287,7 +1304,7 @@ function frame(now) {
     if (y > vh * 0.98) { T.cutDone = false; T.cutAt = 0; }
     if (!vis) { T.p = -1; T.fxA = 0; continue; }
     T.p = T.p < 0 ? raw : damp(T.p, raw, 12, dt); if (Math.abs(T.p - raw) < 0.00005) T.p = raw;
-    if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); if (T.fx) castSkill(T); }
+    if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); elsHaptic('land'); if (T.fx) { castSkill(T); setTimeout(function () { elsHaptic('thump'); }, 900); } }
     if (T.type === 'photo') photoFrame(T, T.p, now); else if (T.type === 'boss') bossFrame(T, T.p, now); else awakenFrame(T, T.p, now);
     var cover = Math.min(vh, y + T.h) - Math.max(0, y);
     if (cover > best) { best = cover; active = T; }
@@ -1467,6 +1484,7 @@ if (DEBUG) window.__els = { tracks: tracks, BEAT: BEAT, measure: measure, start:
   }
   function pauseAll() { finishXf(); SONGS.forEach(function (S) { S.el.pause(); }); }
   btn.addEventListener('click', function () {
+    if (window.elsHaptic) window.elsHaptic(playing ? 'tick' : 'thump', true);
     if (playing) { playing = false; stopPreview(); rampVol(0, 200, function () { if (!playing) pauseAll(); }); reflectOff(); }
     else startMusic();
   });
