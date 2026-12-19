@@ -392,6 +392,15 @@ body:not(.indg) .combo { opacity: 0; transform: translateX(20px); }
 .town.img .t-img { opacity: .8; }
 .town.img .t-art { opacity: 0; }
 @media (max-aspect-ratio: 1/1) { .t-img { background-position: 56% 40%; } }
+/* on a tall phone screen the whole town shows: sharp and a little wider than the screen in the upper middle, over a soft, dark copy of itself (a tiny canvas, scaled up) */
+.t-blur { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  .t-blur { display: block; position: absolute; inset: 0; background: 50% 42% / cover no-repeat; opacity: 0; transition: opacity 1.2s var(--soft); }
+  .town.img .t-blur { opacity: 1; }
+  .t-img { inset: auto; left: 50%; top: 41%; width: 128vw; margin-left: -64vw; aspect-ratio: 1200 / 675; background-position: 50% 50%; transform: translateY(-50%);
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  .town.img .t-img { opacity: .92; }
+}
 @keyframes townDrift { from { transform: translate3d(var(--kx0, -1.4%), var(--ky0, .6%), 0) scale(var(--ks0, 1.03)); } to { transform: translate3d(var(--kx1, 1.4%), var(--ky1, -.8%), 0) scale(var(--ks1, 1.09)); } }
 /* passing into a new town: a short El-blue teleport glow with a light sweep, and a small name card */
 .warp { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; }
@@ -559,6 +568,12 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
 </audio>
 <audio id="bg-music2" preload="metadata">
   <source src="./music2.mp3" type="audio/mpeg">
+</audio>
+<audio id="bg-music3" preload="none">
+  <source src="./music3.mp3" type="audio/mpeg">
+</audio>
+<audio id="bg-music4" preload="none">
+  <source src="./music4.mp3" type="audio/mpeg">
 </audio>
 
 <main id="main">
@@ -879,7 +894,7 @@ var sv = function (tag, attrs, parent) { var e = document.createElementNS(NS, ta
 var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (/[?&]calm\b/.test(location.search)) calm = true;
 var DEBUG = /[?&]debug\b/.test(location.search);
-if (DEBUG) { $('bg-music').muted = true; $('bg-music2').muted = true; }
+if (DEBUG) ['bg-music', 'bg-music2', 'bg-music3', 'bg-music4'].forEach(function (id) { $(id).muted = true; });
 document.body.classList.add(calm ? 'calm' : 'live');
 var hexRgb = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 var COL = { lk: '#E23B2E', bm: '#2F9BFF', rs: '#9A4DFF', tt: '#7CC6FF', sd: '#FFB23D', eun: '#CFE6FF', el: '#5FD4FF' };
@@ -976,8 +991,8 @@ clsStep(0);
 /* ===================================================== the beat (a light touch only) ===================================================== */
 var BEAT = (function () {
   /* one beat map per song; the map follows whichever song leads (the muted preview is song 1) */
-  var MAPS = [{ period: 0.5, first: 0.0707, sections: [] }, { period: 0.41667, first: 0.3697, sections: [] }], period = 0.5, first = 0.0707, secs = [], lead = $('bg-music');
-  ['./beats.json', './beats2.json'].forEach(function (u, i) { fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { MAPS[i] = { period: d.period || MAPS[i].period, first: d.first || MAPS[i].first, sections: d.sections || [] }; }).catch(function () {}); });
+  var MAPS = [{ period: 0.5, first: 0.0707, sections: [] }, { period: 0.41667, first: 0.3697, sections: [] }, { period: 0.375, first: 0.02, sections: [] }, { period: 0.37744, first: 0.1185, sections: [] }], period = 0.5, first = 0.0707, secs = [], lead = $('bg-music');
+  ['./beats.json', './beats2.json', './beats3.json', './beats4.json'].forEach(function (u, i) { fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { MAPS[i] = { period: d.period || MAPS[i].period, first: d.first || MAPS[i].first, sections: d.sections || [] }; }).catch(function () {}); });
   /* the song's clock, carried forward with the frame clock between coarse currentTime steps */
   var aCt = 0, aNow = 0, lastCt = -1, lastSrc = null;
   function mediaTime(now) {
@@ -1001,7 +1016,7 @@ var BEAT = (function () {
     } else { S.e = damp(S.e, 0, 4, dt); S.drop = damp(S.drop, 0, 2, dt); S.beat += dt; }
     return S;
   }
-  return { S: S, update: update, lead: function (e) { lead = e; } };
+  return { S: S, update: update, lead: function (e) { lead = e; }, cur: function () { return (lead.dataset && lead.dataset.song || '0') + '@' + period; } };
 })();
 window.elsBeat = BEAT;
 
@@ -1513,7 +1528,7 @@ routeEl.style.setProperty('--nn', TW.length);
 TW.forEach(function (t, i) {
   TWI[t.id] = t; t.i = i; t.start = 0; t.tried = false;
   var P = PAINT(t.id), d = el('div', 'town'); d.style.setProperty('--sky', P.sky);
-  d.innerHTML = '<div class="t-in"><div class="t-art">' + P.svg + '</div><div class="t-img"></div></div>';
+  d.innerHTML = '<div class="t-in"><div class="t-art">' + P.svg + '</div><div class="t-blur"></div><div class="t-img"></div></div>';
   var K = KB[i % KB.length]; d.style.cssText += ';--kx0:' + K[0] + '%;--ky0:' + K[1] + '%;--ks0:' + K[2] + ';--kx1:' + K[3] + '%;--ky1:' + K[4] + '%;--ks1:' + K[5] + ';--kd:' + K[6] + 's';
   townsEl.appendChild(d); t.el = d; t.o = -1; t.ty = 1e9;
   var li = el('li'), b = el('button', 'rt-n' + (t.boss ? ' boss' : '')); b.type = 'button';
@@ -1523,10 +1538,20 @@ TW.forEach(function (t, i) {
   li.appendChild(b); rtL.appendChild(li); t.btn = b;
 });
 /* a real picture replaces the painted town once it has loaded; only the town in view and the next one are asked for */
+/* the soft backdrop for tall screens: the town drawn down to 64 x 36 pixels and darkened; scaled up, it reads as a blur at no cost per frame */
+function townBlur(t, im) {
+  try {
+    var a = document.createElement('canvas'); a.width = 240; a.height = 135; var x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 240, 135);
+    var b = document.createElement('canvas'); b.width = 64; b.height = 36; var y = b.getContext('2d'); y.imageSmoothingQuality = 'high';
+    if ('filter' in y) y.filter = 'blur(1.6px)';
+    y.drawImage(a, -4, -4, 72, 44); y.filter = 'none'; y.fillStyle = 'rgba(6,7,13,.42)'; y.fillRect(0, 0, 64, 36);
+    t.el.querySelector('.t-blur').style.backgroundImage = 'url("' + b.toDataURL('image/png') + '")';
+  } catch (_) {}
+}
 function townImg(i) {
   var t = TW[i]; if (!t || t.tried) return; t.tried = true;
   var im = new Image(), src = 'p/town-' + t.id + '.webp';
-  var show = function () { t.el.querySelector('.t-img').style.backgroundImage = 'url("' + src + '")'; t.el.classList.add('img'); };
+  var show = function () { t.el.querySelector('.t-img').style.backgroundImage = 'url("' + src + '")'; townBlur(t, im); t.el.classList.add('img'); };
   im.onload = function () { if (im.decode) im.decode().then(show, show); else show(); };
   im.src = src;
 }
@@ -1672,29 +1697,32 @@ if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(fun
 })();
 
 /* ===================================================== MUSIC (as on the rave: first-tap sound, muted preview, pause off the tab) =====================================================
-   Two songs: Labanta first, then the 11eyes track, joined by an equal-power crossfade; the pair loops. */
+   Four songs of 90 s each in a ring: Labanta, the 11eyes track, Plain Asia, Metal Rock 18, each fading into the next by an equal-power crossfade. */
 (function () {
-  var A = document.getElementById('bg-music'), B = document.getElementById('bg-music2'), btn = document.getElementById('music-btn'), nowEl = document.getElementById('now-playing');
-  var SONGS = [{ el: A, src: './music.mp3', name: 'Broederliefde · Labanta' }, { el: B, src: './music2.mp3', name: '11eyes OST · 見よ、我が剣(こころ)は未だ折れぬ！' }];
-  A.dataset.song = '0'; B.dataset.song = '1'; A.loop = false; B.loop = false;
-  var TARGET = 0.75, XF = 4, playing = false, cur = 0, xf = null, noB = false, resume = 0;
+  var A = document.getElementById('bg-music'), btn = document.getElementById('music-btn'), nowEl = document.getElementById('now-playing');
+  var SONGS = [{ el: A, src: './music.mp3', name: 'Broederliefde · Labanta' }, { el: document.getElementById('bg-music2'), src: './music2.mp3', name: '11eyes OST · 見よ、我が剣(こころ)は未だ折れぬ！' },
+    { el: document.getElementById('bg-music3'), src: './music3.mp3', name: 'Dark PHOENiX · Plain Asia' }, { el: document.getElementById('bg-music4'), src: './music4.mp3', name: 'Touhou · Metal Rock 18' }];
+  var NS = SONGS.length, bad = SONGS.map(function () { return false; });
+  SONGS.forEach(function (S, i) { S.el.dataset.song = String(i); S.el.loop = false; });
+  var TARGET = 0.75, XF = 5, playing = false, cur = 0, xf = null, resume = 0;
   var hide = function () { btn.style.display = 'none'; };
   A.addEventListener('error', hide, true);
   var srcEl = A.querySelector('source'); if (srcEl) srcEl.addEventListener('error', hide);
-  B.addEventListener('error', function () { noB = true; }, true);
-  var srcB = B.querySelector('source'); if (srcB) srcB.addEventListener('error', function () { noB = true; });
+  SONGS.forEach(function (S, i) { if (!i) return; var f = function () { bad[i] = true; }; S.el.addEventListener('error', f, true); var so = S.el.querySelector('source'); if (so) so.addEventListener('error', f); });
+  /* the next song in the ring that can play (-1: only this one) */
+  function nextOf(i) { for (var k = 1; k < NS; k++) { var j = (i + k) % NS; if (!bad[j]) return j; } return -1; }
   var volumeWorks = (function () { var t = document.createElement('audio'); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; })();
   /* the level: a master fade M (taps, tab switches) times each song's crossfade share */
-  var M = 0, Mfrom = 0, Mto = 0, Mt0 = 0, Mms = 0, Mdone = null, mix = [1, 0];
+  var M = 0, Mfrom = 0, Mto = 0, Mt0 = 0, Mms = 0, Mdone = null, mix = SONGS.map(function (_, i) { return i ? 0 : 1; });
   /* WebAudio gains, made on a real tap, so fades work where element volume is fixed (iOS) */
-  var ac = null, gains = [null, null];
+  var ac = null, gains = [];
   function hook() {
     if (ac) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
       SONGS.forEach(function (S, i) { var src = ac.createMediaElementSource(S.el), g = ac.createGain(); g.gain.value = 0; src.connect(g); g.connect(ac.destination); gains[i] = g; });
       if (ac.state === 'suspended') ac.resume();
-    } catch (_) { ac = null; gains = [null, null]; }
+    } catch (_) { ac = null; gains = []; }
     apply();
   }
   function hookSoon() {
@@ -1705,7 +1733,7 @@ if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(fun
   }
   function rampVol(to, ms, done) { Mfrom = M; Mto = to; Mt0 = performance.now(); Mms = Math.max(1, ms); Mdone = done || null; }
   function apply() {
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < NS; i++) {
       var v = Math.max(0, Math.min(1, M * mix[i]));
       if (gains[i] && ac) { gains[i].gain.setTargetAtTime(v * TARGET, ac.currentTime, 0.015); if (volumeWorks && SONGS[i].el.volume !== 1) SONGS[i].el.volume = 1; }
       else if (volumeWorks) SONGS[i].el.volume = v * TARGET;
@@ -1739,7 +1767,7 @@ if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(fun
   function label() { if (playing) nowEl.textContent = SONGS[cur].name; }
   function finishXf() { if (!xf) return; var o = SONGS[xf.from].el; o.pause(); try { o.currentTime = 0; } catch (_) {} mix[xf.from] = 0; mix[xf.to] = 1; xf = null; leadTo(cur); label(); }
   function startXf() {
-    var to = (cur + 1) % 2, b = SONGS[to].el;
+    var to = nextOf(cur), b = SONGS[to].el; if (b.preload !== 'auto') { b.preload = 'auto'; }
     try { b.currentTime = 0; } catch (_) {}
     mix[to] = 0; var pr = b.play(); if (pr && pr.catch) pr.catch(function () {});
     xf = { from: cur, to: to, t0: performance.now(), led: false }; cur = to;
@@ -1750,14 +1778,15 @@ if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(fun
     if (Mms) { var k = Math.min(1, (now - Mt0) / Mms); M = Mfrom + (Mto - Mfrom) * k; if (k >= 1) { var d = Mdone; Mdone = null; Mms = 0; M = Mto; if (d) d(); } }
     if (playing && !resume) {
       var a = SONGS[cur].el;
-      if (!noB && B.preload !== 'auto' && cur === 0 && A.duration && A.duration - A.currentTime < 45) { B.preload = 'auto'; if (B.readyState === 0) B.load(); }
+      var nx = nextOf(cur), nb = nx >= 0 ? SONGS[nx].el : null;
+      if (nb && !xf && nb.preload !== 'auto' && a.duration && a.duration - a.currentTime < 45) { nb.preload = 'auto'; if (nb.readyState === 0) nb.load(); }
       if (xf) {
         var q = Math.max(0, Math.min(1, (now - xf.t0) / (XF * 1000)));
         mix[xf.from] = Math.cos(q * Math.PI / 2); mix[xf.to] = Math.sin(q * Math.PI / 2);
         if (q >= 0.5 && !xf.led) { xf.led = true; leadTo(xf.to); label(); }
         if (q >= 1) finishXf();
       } else if (a.duration && !a.paused && a.duration - a.currentTime < XF + 0.05) {
-        if (noB) { /* only one song: loop it */ } else startXf();
+        if (nx < 0) { /* only one song: loop it */ } else startXf();
       } else if (a.ended) {
         try { a.currentTime = 0; } catch (_) {} var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
       }
@@ -1833,7 +1862,7 @@ if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(fun
   addEventListener('pagehide', away);
   addEventListener('pageshow', back);
   window.__music = {
-    state: function () { var el = SONGS[cur].el; return { playing: playing, cur: cur, song: SONGS[cur].name, paused: el.paused, xf: !!xf, mix: mix.map(function (v) { return +v.toFixed(2); }), M: +M.toFixed(2), pv: pvOn(), muted: el.muted, waiting: document.body.classList.contains('waiting'), resume: resume, vol: +el.volume.toFixed(2), t: +el.currentTime.toFixed(2), other: +SONGS[(cur + 1) % 2].el.currentTime.toFixed(2) }; },
+    state: function () { var el = SONGS[cur].el; return { playing: playing, cur: cur, song: SONGS[cur].name, paused: el.paused, xf: !!xf, mix: mix.map(function (v) { return +v.toFixed(2); }), M: +M.toFixed(2), pv: pvOn(), muted: el.muted, waiting: document.body.classList.contains('waiting'), resume: resume, vol: +el.volume.toFixed(2), t: +el.currentTime.toFixed(2), other: +SONGS[(cur + 1) % NS].el.currentTime.toFixed(2), lead: window.elsBeat && window.elsBeat.cur ? window.elsBeat.cur() : null }; },
     seek: function (t) { try { SONGS[cur].el.currentTime = t; } catch (_) {} }
   };
 
