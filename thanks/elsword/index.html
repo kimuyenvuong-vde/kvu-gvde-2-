@@ -130,8 +130,9 @@ body.waiting .tap { display: block; }
 .sec-h { text-align: center; margin: 0 0 6svh; }
 .sec-h small { display: block; font: 800 11px/1 var(--ui); letter-spacing: .5em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
 .sec-h h2 { margin: 0; font: 900 clamp(30px, 5vw, 58px)/1.05 var(--fan); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-shadow: 0 0 30px rgba(95,212,255,.25); }
-.cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-@media (max-width: 1020px) { .cards { grid-template-columns: repeat(2, 1fr); } .card:last-child { grid-column: 1 / -1; max-width: calc(50% - 7px); justify-self: center; width: 100%; } }
+.cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+@media (max-width: 1240px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1020px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } .card:last-child { max-width: none; }
   .card { display: grid; grid-template-columns: 52px 1fr; column-gap: 14px; padding: 16px 16px 14px; }
   .card .sig { width: 48px; height: 48px; grid-row: span 3; }
@@ -419,6 +420,32 @@ body.calm .ds-calm b { display: block; font: 900 clamp(40px, 8vw, 90px)/.9 var(-
 body.calm .ds-calm span { display: block; margin-top: 12px; font: 700 12px/1 var(--ui); letter-spacing: .38em; color: var(--gold2); text-transform: uppercase; }
 body.calm .map { display: none; }
 @media (max-width: 520px) { .map em { width: 9px; } .map i { width: 9px; height: 9px; } .map label { margin-left: 10px; letter-spacing: .18em; } }
+
+/* epic loot: after the White Queen falls, Gin-san drops as an epic item (bounce, wobble, flush) */
+.loot { position: absolute; z-index: 10; left: 50%; top: 58%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; visibility: hidden; }
+.loot-beam { position: absolute; left: 50%; top: -40%; width: clamp(140px, 22vw, 260px); height: 180%; transform: translateX(-50%); background: linear-gradient(180deg, transparent, rgba(176, 92, 255, .55) 35%, rgba(176, 92, 255, .25) 75%, transparent); filter: blur(14px); opacity: 0; }
+.loot-r { position: relative; font: 900 clamp(13px, 1.6vw, 18px)/1 var(--ui); letter-spacing: .45em; text-transform: uppercase; color: #E2B8FF; text-shadow: 0 0 18px #B05CFF, 0 0 2px #fff; margin-bottom: 12px; opacity: 0; }
+.loot-card { position: relative; width: clamp(130px, 17vw, 210px); aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; border: 2px solid #C88BFF; box-shadow: 0 0 0 4px rgba(176, 92, 255, .25), 0 0 40px rgba(176, 92, 255, .8), 0 18px 40px rgba(0, 0, 0, .6); background: #120a1e; opacity: 0; }
+.loot-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.loot-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); }
+.loot-n { position: relative; margin-top: 12px; font: 900 clamp(20px, 2.6vw, 32px)/1 var(--cut); color: #fff; letter-spacing: .03em; text-shadow: 3px 3px 0 #4b1a7a, 0 0 22px rgba(176, 92, 255, .9); opacity: 0; }
+.loot-s { position: relative; margin-top: 6px; font: 800 clamp(10px, 1vw, 12px)/1.3 var(--ui); letter-spacing: .22em; text-transform: uppercase; color: var(--gold2); opacity: 0; }
+.stage .defeat { transition: top .6s var(--out); }
+.stage.looted .defeat { top: 24%; }
+.loot.go { visibility: visible; }
+.loot.go .loot-beam { animation: lootBeam 1.6s var(--out) both; }
+.loot.go .loot-r { animation: fadeUp .5s var(--out) both .15s; }
+.loot.go .loot-card { animation: lootDrop .9s cubic-bezier(.3, 1.5, .5, 1) both, lootWobble .5s ease-in-out .95s 4 alternate; }
+.loot.go .loot-shine { animation: lootShine 1s ease-out 1s both; }
+.loot.go .loot-n { animation: stamp .6s var(--snap) both .7s; }
+.loot.go .loot-s { animation: fadeUp .6s var(--out) both 1s; }
+@keyframes lootDrop { 0% { opacity: 0; transform: translateY(-70vh) rotate(-30deg) scale(.6); } 60% { opacity: 1; transform: translateY(0) rotate(8deg) scale(1.08); } 80% { transform: translateY(-14px) rotate(-4deg) scale(.97); } 100% { opacity: 1; transform: none; } }
+@keyframes lootWobble { from { transform: rotate(-5deg) scale(1.02); } to { transform: rotate(5deg) scale(.98); } }
+@keyframes lootShine { to { transform: translateX(120%); } }
+@keyframes lootBeam { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .55; } }
+body.calm .loot { position: relative; left: auto; top: auto; transform: none; visibility: visible; margin: 18px auto 0; }
+body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
+@media (prefers-reduced-motion: reduce) { .loot.go * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
 </style>
 </head>
 <body>
@@ -479,10 +506,11 @@ body.calm .map { display: none; }
     </div>
     <ul class="classes" id="classes" aria-label="Classes in this dungeon">
       <li style="--c:#E23B2E"><i class="hd"><img src="p/c-lk.webp" alt="" decoding="async"></i><span>Lord Knight<em>Blaze</em></span></li>
-      <li style="--c:#2F9BFF"><i class="hd"><img src="p/c-bm.webp" alt="" decoding="async"></i><span>Blade Master<em>Giamo</em></span></li>
+      <li style="--c:#2F9BFF"><i class="hd"><img src="p/c-bm.webp" alt="" decoding="async"></i><span>Blade Master<em>Muteki</em></span></li>
       <li style="--c:#9A4DFF"><i class="hd"><img src="p/c-rs.webp" alt="" decoding="async"></i><span>Rune Slayer<em>Fang</em></span></li>
       <li style="--c:#7CC6FF"><i class="hd"><img src="p/c-tt.webp" alt="" decoding="async"></i><span>Tactical Trooper<em>Kaio</em></span></li>
-      <li style="--c:#FFB23D"><i class="hd"><img src="p/c-sd.webp" alt="" decoding="async"></i><span>Sakra Devanam<em>Gin</em></span></li>
+      <li style="--c:#FFB23D"><i class="hd"><img src="p/c-sd.webp" alt="" decoding="async"></i><span>Sakra Devanam<em>Gin-san</em></span></li>
+      <li style="--c:#3FD6C2"><i class="hd"><img src="p/c-sy.webp" alt="" decoding="async"></i><span>Surya<em>Kiara</em></span></li>
     </ul>
     <h1>Party Assembled</h1>
     <p class="sub">Seven heroes, one wedding, and a quest that only works as a team.</p>
@@ -507,7 +535,7 @@ body.calm .map { display: none; }
       <article class="card" tabindex="0" style="--c:#2F9BFF;--c2:#DDEFFF">
         <div class="por"><img src="p/c-bm.webp" alt="Raven as Furious Blade" loading="lazy" decoding="async"><svg class="sig" aria-hidden="true"><use href="#sg-bm"/></svg></div>
         <div class="info">
-        <h3 class="cls">Blade Master</h3><p class="pl">Player <b>Giamo</b></p><p class="mc">Master class: Furious Blade</p><p class="path">Raven <span>›</span> Sword Taker <span>›</span> <b>Blade Master</b> <span>›</span> Furious Blade</p><p class="line">First in, fastest blade.</p>
+        <h3 class="cls">Blade Master</h3><p class="pl">Player <b>Muteki</b></p><p class="mc">Master class: Furious Blade</p><p class="path">Raven <span>›</span> Sword Taker <span>›</span> <b>Blade Master</b> <span>›</span> Furious Blade</p><p class="line">First in, fastest blade.</p>
         <p class="skill">Shockwave</p>
         <div class="stat">ATK<i style="--v:.96"></i><b>96</b></div><div class="stat">DEF<i style="--v:.58"></i><b>58</b></div><div class="stat">SPD<i style="--v:.92"></i><b>92</b></div>
         </div>
@@ -531,9 +559,16 @@ body.calm .map { display: none; }
       <article class="card" tabindex="0" style="--c:#FFB23D;--c2:#FF7A1A">
         <div class="por"><img src="p/c-sd.webp" alt="Ara as Sakra Devanam" loading="lazy" decoding="async"><svg class="sig" aria-hidden="true"><use href="#sg-sd"/></svg></div>
         <div class="info">
-        <h3 class="cls">Sakra Devanam</h3><p class="pl">Player <b>Gin</b></p><p class="path">Ara <span>›</span> Little Hsien <span>›</span> <b>Sakra Devanam</b> <span>›</span> Shakti</p><p class="line">Spear, fox spirit and a lot of style.</p>
+        <h3 class="cls">Sakra Devanam</h3><p class="pl">Player <b>Gin-san</b></p><p class="path">Ara <span>›</span> Little Hsien <span>›</span> <b>Sakra Devanam</b> <span>›</span> Shakti</p><p class="line">Spear, fox spirit and a lot of style.</p>
         <p class="skill">Heaven&#39;s Wrath</p>
         <div class="stat">ATK<i style="--v:.87"></i><b>87</b></div><div class="stat">DEF<i style="--v:.64"></i><b>64</b></div><div class="stat">SPD<i style="--v:.95"></i><b>95</b></div>
+        </div>
+      </article>
+      <article class="card" tabindex="0" style="--c:#3FD6C2;--c2:#FF5A4E">
+        <div class="por"><img src="p/c-sy.webp" alt="Ara as Surya, in Eun mode" loading="lazy" decoding="async"><svg class="sig" aria-hidden="true"><use href="#sg-sd"/></svg></div>
+        <div class="info">
+        <h3 class="cls">Surya</h3><p class="pl">Player <b>Kiara</b></p><p class="mc">Eun mode</p><p class="path">Ara <span>›</span> Little Devil <span>›</span> Yama Raja <span>›</span> <b>Surya</b></p><p class="line">Nine tails, foxfire and the last laugh.</p>
+        <div class="stat">ATK<i style="--v:.93"></i><b>93</b></div><div class="stat">DEF<i style="--v:.60"></i><b>60</b></div><div class="stat">SPD<i style="--v:.90"></i><b>90</b></div>
         </div>
       </article>
     </div>
@@ -551,6 +586,7 @@ body.calm .map { display: none; }
       </div>
       <div class="med"><img src="p/king.jpg" width="520" height="520" loading="lazy" decoding="async" alt="A giant white chess queen on the lawn, the boss of the garden"><i class="med-hit"></i></div>
       <div class="defeat"><b>Defeated</b><span>Boss down · loot dropped</span></div>
+      <div class="loot" aria-hidden="true"><i class="loot-beam"></i><span class="loot-r">Epic loot</span><div class="loot-card"><img src="p/n9.jpg" alt="" loading="lazy" decoding="async"><i class="loot-shine"></i></div><b class="loot-n">Classic Gin</b><span class="loot-s">Gin-san · porcelain throne edition</span></div>
     </div>
   </section>
 
@@ -688,17 +724,17 @@ function capOf(P) {
 var GROUPS = [
   { g: 'guild', k: 'tt', pl: 'Kaio', n: 'Tactical Trooper', s: "Siege Shelling", fx: 'shelling', kick: 'Side quest · Class skill', stage: 'Side Quest · Guild Nights', short: 'Guild', place: 'Night out' },
   { g: 'guild2', k: 'tt', pl: 'Kaio', n: 'Tactical Trooper', s: "Tactical Field", fx: 'field', kick: 'Side quest · Class skill', stage: 'Side Quest · Guild Nights', short: 'Guild', place: 'Night out' },
-  { g: 'bar', k: 'bm', pl: 'Giamo', n: 'Blade Master', s: "Shockwave", fx: 'shockwave', kick: 'Side quest · Class skill', stage: 'Side Quest · Tavern Raid', short: 'Tavern', place: 'Night out' },
+  { g: 'bar', k: 'bm', pl: 'Muteki', n: 'Blade Master', s: "Shockwave", fx: 'shockwave', kick: 'Side quest · Class skill', stage: 'Side Quest · Tavern Raid', short: 'Tavern', place: 'Night out' },
   { g: 'booth2', k: 'rs', pl: 'Fang', n: 'Rune Slayer', s: "Luna Blade", fx: 'luna', kick: 'Side quest · Special active', stage: 'Side Quest · The Booth', short: 'Booth', place: 'Night out' },
-  { g: 'eun', k: 'sd', ck: 'eun', pl: 'Gin', n: 'Ara Haan', s: 'Eun Mode', fx: 'eun', kick: 'Awakening · Nine-Tailed Fox', stage: 'Side Quest · Eun Awakens', short: 'Eun', place: 'Night out' },
+  { g: 'eun', k: 'sd', ck: 'eun', pl: 'Gin-san', n: 'Ara Haan', s: 'Eun Mode', fx: 'eun', kick: 'Awakening · Nine-Tailed Fox', stage: 'Side Quest · Eun Awakens', short: 'Eun', place: 'Night out' },
   { g: 'day', nocut: true, k: 'rs', stage: 'Side Quest · Daylight Raid', short: 'Daylight', place: 'Daylight' },
   { g: 'ceremony', k: 'lk', pl: 'Blaze', n: 'Lord Knight', s: "Sonic Blade", fx: 'sonic', kick: 'Special active', stage: 'Stage 1 · The Aisle', short: 'Stage 1', place: 'Ceremony' },
   { g: 'aisle2', k: 'rs', pl: 'Fang', n: 'Rune Slayer', s: "Phoenix Talon", fx: 'phoenix', kick: 'Special active', stage: 'Stage 1 · The Aisle', short: 'Stage 1', place: 'Ceremony' },
-  { g: 'garden', k: 'bm', pl: 'Giamo', n: 'Blade Master', s: "Hypersonic Stab", fx: 'shockwave', kick: 'Special active', stage: 'Stage 2 · The Garden of Kings', short: 'Stage 2', place: 'Garden' },
+  { g: 'garden', k: 'bm', pl: 'Muteki', n: 'Blade Master', s: "Hypersonic Stab", fx: 'shockwave', kick: 'Special active', stage: 'Stage 2 · The Garden of Kings', short: 'Stage 2', place: 'Garden' },
   { g: 'boss', short: 'Boss' },
-  { g: 'dinner', k: 'bm', pl: 'Giamo', n: 'Blade Master', s: "Berserker Blade", fx: 'berserker', kick: 'Special active', stage: 'Stage 3 · The Toast Hall', short: 'Stage 3', place: 'Dinner' },
+  { g: 'dinner', k: 'bm', pl: 'Muteki', n: 'Blade Master', s: "Berserker Blade", fx: 'berserker', kick: 'Special active', stage: 'Stage 3 · The Toast Hall', short: 'Stage 3', place: 'Dinner' },
   { g: 'party', nocut: true, k: 'bm', stage: 'Stage 4 · The Dance Floor', short: 'Stage 4', place: 'Party' },
-  { g: 'booth', k: 'sd', pl: 'Gin', n: 'Sakra Devanam', s: "Fierce Tiger", fx: 'tiger', kick: 'Secret Tiger Arts', stage: 'Bonus Stage · Photo Booth', short: 'Bonus', place: 'Photo booth' },
+  { g: 'booth', k: 'sd', pl: 'Gin-san', n: 'Sakra Devanam', s: "Fierce Tiger", fx: 'tiger', kick: 'Secret Tiger Arts', stage: 'Bonus Stage · Photo Booth', short: 'Bonus', place: 'Photo booth' },
   { g: 'late', nocut: true, k: 'sd', stage: 'Stage 5 · Last Dance', short: 'Stage 5', place: 'Late night' },
   { g: 'inn', k: 'lk', pl: 'Blaze', n: 'Lord Knight', s: "Sandstorm", fx: 'sonic', kick: 'Rest point · Special active', stage: 'Rest Point · The Inn', short: 'Inn', place: 'The inn' },
   { g: 'final', short: 'Final' }
@@ -903,7 +939,7 @@ var tracks = [].slice.call(document.querySelectorAll('.track')).map(function (se
     var cx = sec.querySelector('.cx'); T.cap = CAPS.filter(function (c) { return c.el === cx; })[0]; T.landed = false; T.last = {};
   } else if (T.type === 'boss') {
     T.warn = sec.querySelector('.warn'); T.plate = sec.querySelector('.plate'); T.hpI = sec.querySelector('.hp i'); T.hpB = sec.querySelector('.hp b'); T.hp = sec.querySelector('.hp');
-    T.med = sec.querySelector('.med'); T.hit = sec.querySelector('.med-hit'); T.def = sec.querySelector('.defeat'); T.layer = 20; T.dead = false; T.last = {}; T.hitT = -9;
+    T.med = sec.querySelector('.med'); T.hit = sec.querySelector('.med-hit'); T.def = sec.querySelector('.defeat'); T.loot = sec.querySelector('.loot'); T.stg = sec.querySelector('.stage'); T.lootT = 0; T.layer = 20; T.dead = false; T.last = {}; T.hitT = -9;
   } else { T.fox = sec.querySelector('.fox'); T.aw = sec.querySelector('.aw'); T.flashEl = sec.querySelector('.aw-flash'); T.last = {}; }
   /* soft stops (from the rave): one where the cut-in plays, one where the caption (or the defeat) lands */
   if (!calm) {
@@ -1079,9 +1115,10 @@ function bossFrame(T, p, now) {
     T.dead = true; T.deadAt = now; T.def.classList.remove('go'); void T.def.offsetWidth; T.def.classList.add('go');
     var mr2 = T.med.getBoundingClientRect(); fxShatter(mr2.left + mr2.width / 2, mr2.top + mr2.height / 2, mr2.width / 2); addBig(10);
     dmg(mr2.left + mr2.width / 2, mr2.top + mr2.height * 0.3 - 30, 'Critical', 'word', 0); dmg(mr2.left + mr2.width / 2, mr2.top + mr2.height * 0.3, '9,999,999', 'crit', 140);
-  } else if (!dead && T.dead && p < 0.76) { T.dead = false; T.def.classList.remove('go'); }
-  if (dead && !T.dead) { T.dead = true; T.deadAt = now - 5000; T.def.classList.add('go'); }
-  T.def.style.opacity = (1 - ex).toFixed(3);
+    clearTimeout(T.lootT); T.lootT = setTimeout(function () { if (!T.dead) return; T.stg.classList.add('looted'); T.loot.classList.remove('go'); void T.loot.offsetWidth; T.loot.classList.add('go'); if (window.elsSfx) window.elsSfx('loot'); }, 1100);
+  } else if (!dead && T.dead && p < 0.76) { T.dead = false; T.def.classList.remove('go'); clearTimeout(T.lootT); T.loot.classList.remove('go'); T.stg.classList.remove('looted'); }
+  if (dead && !T.dead) { T.dead = true; T.deadAt = now - 5000; T.def.classList.add('go'); T.stg.classList.add('looted'); T.loot.classList.add('go'); }
+  T.def.style.opacity = (1 - ex).toFixed(3); T.loot.style.opacity = (1 - ex).toFixed(3);
   T.fxA = mi * (1 - dk * 0.4) * (1 - ex);
 }
 
@@ -1332,6 +1369,30 @@ if (DEBUG) window.__els = { tracks: tracks, BEAT: BEAT, measure: measure, start:
       else if (volumeWorks) SONGS[i].el.volume = v * TARGET;
     }
   }
+  /* sound effect for the epic loot: a drop chime, then a cartoon flush with a gurgle. Only plays when the music is on. */
+  window.elsSfx = function () {
+    if (!ac || M < 0.05 || document.hidden) return;
+    try {
+      var t = ac.currentTime + 0.02, out = ac.createGain(); out.gain.value = 0.55 * Math.min(1, M); out.connect(ac.destination);
+      [[1318.5, 0], [1760, 0.09], [2637, 0.18]].forEach(function (n) {
+        var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0, t + n[1]); g.gain.linearRampToValueAtTime(0.35, t + n[1] + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + n[1] + 0.5);
+        o.connect(g); g.connect(out); o.start(t + n[1]); o.stop(t + n[1] + 0.55);
+      });
+      var f0 = t + 0.75, len = 1.9, buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var nz = ac.createBufferSource(); nz.buffer = buf;
+      var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(2200, f0); bp.frequency.exponentialRampToValueAtTime(260, f0 + 1.5);
+      var ng = ac.createGain(); ng.gain.setValueAtTime(0, f0); ng.gain.linearRampToValueAtTime(0.9, f0 + 0.08); ng.gain.setValueAtTime(0.9, f0 + 0.9); ng.gain.exponentialRampToValueAtTime(0.001, f0 + len);
+      nz.connect(bp); bp.connect(ng); ng.connect(out); nz.start(f0); nz.stop(f0 + len);
+      [1.05, 1.3, 1.5, 1.72].forEach(function (dt, k) {
+        var o = ac.createOscillator(), g = ac.createGain(), s0 = f0 + dt; o.type = 'sine';
+        o.frequency.setValueAtTime(520 - k * 60, s0); o.frequency.exponentialRampToValueAtTime(110, s0 + 0.22);
+        g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(0.4, s0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, s0 + 0.25);
+        o.connect(g); g.connect(out); o.start(s0); o.stop(s0 + 0.27);
+      });
+    } catch (_) {}
+  };
   function leadTo(i) { if (window.elsBeat) window.elsBeat.lead(SONGS[i].el); }
   function label() { if (playing) nowEl.textContent = SONGS[cur].name; }
   function finishXf() { if (!xf) return; var o = SONGS[xf.from].el; o.pause(); try { o.currentTime = 0; } catch (_) {} mix[xf.from] = 0; mix[xf.to] = 1; xf = null; leadTo(cur); label(); }
