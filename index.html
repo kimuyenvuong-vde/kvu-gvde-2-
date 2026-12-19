@@ -1157,6 +1157,41 @@
   </footer>
 
   <!-- ══ SCRIPT ════════════════════════════════ -->
+<script>
+/* ── HAPTICS: a light touch on the moments that matter, never on every beat. Android: navigator.vibrate. iOS 17.4+ has no
+   vibrate, but gives its system tick when a hidden switch is clicked inside a real tap (pass inTap = true from a tap handler).
+   Never before the first tap, never with reduced motion, at most one every 70 ms. */
+(function () {
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var PAT = { tick: 8, land: 14, thump: [0, 22, 40, 18] };
+  var canVib = typeof navigator.vibrate === 'function';
+  var touchIOS = !canVib && 'ontouchend' in document && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
+  var last = 0, tapped = false, sw = null;
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { tapped = true; }, { capture: true, passive: true }); });
+  /* the hidden switch's own click must not reach the page's tap handlers */
+  addEventListener('click', function (e) { if (sw && sw.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  function iosTick() {
+    if (!sw) {
+      sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+      sw.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      sw.appendChild(i); document.body.appendChild(sw);
+    }
+    sw.click();
+  }
+  window.haptic = function (kind, inTap) {
+    try {
+      if (rm && rm.matches) return;
+      var ua = navigator.userActivation; if (ua ? !ua.hasBeenActive : !tapped) return;
+      var now = performance.now(); if (now - last < 70) return;
+      if (canVib) { last = now; navigator.vibrate(PAT[kind] || 8); }
+      else if (touchIOS && inTap) { last = now; iosTick(); }
+    } catch (_) {}
+  };
+})();
+/* home: the header buttons and the RSVP send get a light tick */
+document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.lang-btn, #theme-btn, #music-btn, .btn-submit')) haptic('tick', true); }, true);
+</script>
   <script>
     /* ── TRANSLATIONS ─────────────────────── */
     const T = {

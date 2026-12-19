@@ -230,6 +230,39 @@ body.calm .tap { animation: none; }
 
 
 <script>
+/* ── HAPTICS: a light touch on the moments that matter, never on every beat. Android: navigator.vibrate. iOS 17.4+ has no
+   vibrate, but gives its system tick when a hidden switch is clicked inside a real tap (pass inTap = true from a tap handler).
+   Never before the first tap, never with reduced motion, at most one every 70 ms. */
+(function () {
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var PAT = { tick: 8, land: 14, thump: [0, 22, 40, 18] };
+  var canVib = typeof navigator.vibrate === 'function';
+  var touchIOS = !canVib && 'ontouchend' in document && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
+  var last = 0, tapped = false, sw = null;
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { tapped = true; }, { capture: true, passive: true }); });
+  /* the hidden switch's own click must not reach the page's tap handlers */
+  addEventListener('click', function (e) { if (sw && sw.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  function iosTick() {
+    if (!sw) {
+      sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+      sw.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      sw.appendChild(i); document.body.appendChild(sw);
+    }
+    sw.click();
+  }
+  window.haptic = function (kind, inTap) {
+    try {
+      if (rm && rm.matches) return;
+      var ua = navigator.userActivation; if (ua ? !ua.hasBeenActive : !tapped) return;
+      var now = performance.now(); if (now - last < 70) return;
+      if (canVib) { last = now; navigator.vibrate(PAT[kind] || 8); }
+      else if (touchIOS && inTap) { last = now; iosTick(); }
+    } catch (_) {}
+  };
+})();
+</script>
+<script>
 (function () {
 'use strict';
 /* ── PHOTOS ───────────────────────────── */
@@ -569,7 +602,7 @@ var RIDE = (function () {
   main.appendChild(sec);
   /* film grain: one small noise tile, made once */
   (function () { var n = mk(128, 128), x = n.getContext('2d'), d = x.createImageData(128, 128); for (var k = 0; k < d.data.length; k += 4) { var g = Math.random() * 255 | 0; d.data[k] = d.data[k + 1] = d.data[k + 2] = g; d.data[k + 3] = 255; } x.putImageData(d, 0, 0); grain.style.backgroundImage = 'url(' + n.toDataURL() + ')'; })();
-  play.addEventListener('click', function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); sec.classList.remove('still'); });
+  play.addEventListener('click', function () { haptic('tick', true); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); sec.classList.remove('still'); });
   if (calm) return { sec: sec };
 
   var api = { sec: sec, video: v };
@@ -660,7 +693,7 @@ if (!calm) (function () {
     if (c && c.on && c.landAt && now >= c.landAt) { retire(sn); setHold(null); return; }
     /* at rest at the anchor: never longer than 3.2 s; at rest anywhere else while holding: let go after 1.2 s */
     var atA = Math.abs(scrollY - sn.y) <= 3;
-    if (Math.abs(scrollY - (sn.lastY == null ? -1 : sn.lastY)) < 0.5) { if (!sn.restT) sn.restT = now; if (now - sn.restT > (atA ? 3200 : 1200)) { retire(sn); setHold(null); } }
+    if (Math.abs(scrollY - (sn.lastY == null ? -1 : sn.lastY)) < 0.5) { if (!sn.restT) { sn.restT = now; if (atA && !sn.felt) { sn.felt = true; haptic('land'); } } if (now - sn.restT > (atA ? 3200 : 1200)) { retire(sn); setHold(null); } }
     else sn.restT = 0;
     sn.lastY = scrollY;
   }
@@ -691,6 +724,7 @@ if (!calm) (function () {
     return { at: performance.now() / 1000 + 0.05, music: false };
   }
   function tapAt(x, y) {
+    haptic('tick', true);
     if (FL.vis > 0.3 && floorTap(x, y)) return;
     var n = nextEighth();
     flares.push({ x: x, y: y, at: n.at, music: n.music, h: S.hueA });
@@ -1150,7 +1184,7 @@ if (!calm) (function () {
     ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, SH);
   }
   function bsT(list, t) { var lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (list[m][0] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
-  acts.forEach(function (T) { if (T.floorBtn) T.floorBtn.addEventListener('click', function () { FL.all = FL.all ? 0 : 1; T.floorBtn.textContent = FL.all ? 'Back to the dark' : 'Light the whole floor'; T.floorBtn.setAttribute('aria-pressed', FL.all ? 'true' : 'false'); }); });
+  acts.forEach(function (T) { if (T.floorBtn) T.floorBtn.addEventListener('click', function () { FL.all = FL.all ? 0 : 1; haptic(FL.all ? 'thump' : 'tick', true); T.floorBtn.textContent = FL.all ? 'Back to the dark' : 'Light the whole floor'; T.floorBtn.setAttribute('aria-pressed', FL.all ? 'true' : 'false'); }); });
 
   /* ======================= the rig: six moving heads in the top corners; their light stays at the edges ======================= */
   var HEADS = [0.015, 0.055, 0.095, 0.905, 0.945, 0.985].map(function (x, i) { return { x: x, i: i, s: i % 3, side: i < 3 ? 1 : -1 }; });
@@ -1296,13 +1330,15 @@ if (!calm) (function () {
   var lastCopy = -1;
 
   /* ======================= the frame ======================= */
-  var lastT = 0, fpsA = 60, dbg = null, dbgLog = [], heroCapD = 0;
+  var lastSec = null, lastT = 0, fpsA = 60, dbg = null, dbgLog = [], heroCapD = 0;
   if (DEBUG) { dbg = el('div'); dbg.id = 'dbg'; document.body.appendChild(dbg); window.__raveLog = dbgLog; }
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = clamp((now - (lastT || now - 16)) / 1000, 0.001, 0.05); lastT = now;
     fpsA = damp(fpsA, 1 / dt, 2, dt);
     MUS.update(now, dt);
+    /* the drop lands: one soft thump, only when the music is really heard */
+    if (S.sec !== lastSec) { if (S.sec === 'drop' && lastSec && S.playing && !MUS.audio.muted && !document.hidden) haptic('thump'); lastSec = S.sec; }
     if (!cw) return;
     handStep(dt); snapStep();
     var sY = scrollY;
@@ -1553,6 +1589,7 @@ if (!calm) (function () {
     if (e.type === 'touchend') { var t = e.changedTouches && e.changedTouches[0]; if (t && Math.abs(t.clientX - tx) + Math.abs(t.clientY - ty) > 12) return; }
     var ua = navigator.userActivation; if (ua && !ua.isActive) return;
     if (e.target && e.target.closest && e.target.closest('#music-btn')) return;   /* the button does it itself */
+    haptic('thump', e.type === 'touchend' || e.type === 'click');
     startMusic();
   }
   function listen(on) {
@@ -1572,6 +1609,7 @@ if (!calm) (function () {
   }
 
   window.toggleMusic = function () {
+    haptic(playing ? 'tick' : 'thump', true);
     if (playing) { playing = false; stopPreview(); abort(); audio.pause(); reflectOff(); }
     else { startMusic(); }
   };

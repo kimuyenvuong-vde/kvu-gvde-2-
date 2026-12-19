@@ -1198,6 +1198,39 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
 </div>
 
 <script>
+/* ── HAPTICS: a light touch on the moments that matter, never on every beat. Android: navigator.vibrate. iOS 17.4+ has no
+   vibrate, but gives its system tick when a hidden switch is clicked inside a real tap (pass inTap = true from a tap handler).
+   Never before the first tap, never with reduced motion, at most one every 70 ms. */
+(function () {
+  var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  var PAT = { tick: 8, land: 14, thump: [0, 22, 40, 18] };
+  var canVib = typeof navigator.vibrate === 'function';
+  var touchIOS = !canVib && 'ontouchend' in document && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
+  var last = 0, tapped = false, sw = null;
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { tapped = true; }, { capture: true, passive: true }); });
+  /* the hidden switch's own click must not reach the page's tap handlers */
+  addEventListener('click', function (e) { if (sw && sw.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  function iosTick() {
+    if (!sw) {
+      sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true');
+      sw.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      sw.appendChild(i); document.body.appendChild(sw);
+    }
+    sw.click();
+  }
+  window.haptic = function (kind, inTap) {
+    try {
+      if (rm && rm.matches) return;
+      var ua = navigator.userActivation; if (ua ? !ua.hasBeenActive : !tapped) return;
+      var now = performance.now(); if (now - last < 70) return;
+      if (canVib) { last = now; navigator.vibrate(PAT[kind] || 8); }
+      else if (touchIOS && inTap) { last = now; iosTick(); }
+    } catch (_) {}
+  };
+})();
+</script>
+<script>
 /* ── TEXT ─────────────────────────────── */
 const T = {
   en: { n_tea:"The family tea ceremony, a week after the wedding. Tap a photo to see it full screen and download the original.", ev_wed:"The Wedding", ev_wed_d:"29 August", ev_tea_d:"5 September", nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our Wedding', heading:'The Story of the Day',
@@ -1368,16 +1401,17 @@ function paintSel() {
   document.getElementById('selClear').textContent = t.sel_clear; document.getElementById('selClear').hidden = !list.length; document.getElementById('selDone').textContent = t.sel_done;
 }
 function toggleSel(i) {
+  haptic('tick', true);
   const id = ITEMS[i].id;
   if (SEL.has(id)) { SEL.delete(id); selWarn = false; } else if (SEL.size >= SEL_MAX) selWarn = true; else SEL.add(id);
   const b = tl.querySelector('.tile[data-i="' + i + '"]'); if (b) b.classList.toggle('sel', SEL.has(id));
   paintSel();
 }
 function setSelecting(on) { SELECTING = on; selWarn = false; if (on && VIEW !== 'all') setView('all'); if (on) upSelStagger(); paintSel(); }
-document.getElementById('selBtn').addEventListener('click', () => setSelecting(!SELECTING));
-document.getElementById('selDone').addEventListener('click', () => setSelecting(false));
-document.getElementById('selClear').addEventListener('click', () => { SEL.clear(); selWarn = false; tl.querySelectorAll('.tile.sel').forEach(b => b.classList.remove('sel')); paintSel(); });
-document.getElementById('selDl').addEventListener('click', () => downloadZip(ITEMS.filter(it => SEL.has(it.id) && !it.x), document.getElementById('selDl')));
+document.getElementById('selBtn').addEventListener('click', () => { haptic('tick', true); setSelecting(!SELECTING); });
+document.getElementById('selDone').addEventListener('click', () => { haptic('tick', true); setSelecting(false); });
+document.getElementById('selClear').addEventListener('click', () => { haptic('tick', true); SEL.clear(); selWarn = false; tl.querySelectorAll('.tile.sel').forEach(b => b.classList.remove('sel')); paintSel(); });
+document.getElementById('selDl').addEventListener('click', () => { haptic('tick', true); downloadZip(ITEMS.filter(it => SEL.has(it.id) && !it.x), document.getElementById('selDl')); });
 function render() {
   const t = T[lang];
   const mine = ITEMS.filter(inEv), nP = mine.filter(i => i.k === 'p').length, nV = mine.length - nP;
@@ -3444,7 +3478,7 @@ tl.addEventListener('click', e => {
   if (SELECTING && VIEW === 'all' && e.shiftKey && upSelLast >= 0 && b.classList.contains('tile')) { upSelRange(upSelLast, +b.dataset.i); return; }
   if (SELECTING && VIEW === 'all' && e.target.closest('.ck')) { toggleSel(+b.dataset.i); upSelLast = +b.dataset.i; return; }
   NAV = VIEW === 'story' ? STORYNAV : VIEW === 'favs' ? ITEMS.map((it, i) => FAVS.has(it.id) && inEv(it) ? i : -1).filter(i => i >= 0) : evNav();
-  upOpenFrom(+b.dataset.i, b);
+  haptic('tick', true); upOpenFrom(+b.dataset.i, b);
 });
 
 /* keep the time rail under the top bar and mark the hour in view */
@@ -3923,9 +3957,10 @@ function startPlay(card) {
   if (card) { const my = token; upCard(cur, () => { upCardHide(); if (playing && token === my) schedulePlay(); }); upSegPaint(false); } else schedulePlay();
 }
 function stopPlay() { playing = false; clearTimeout(playTimer); upCardHide(); upMusicOff(); setTimeout(hmSync, 1600); lb.classList.remove('playing'); lbPlay.setAttribute('aria-label', 'Play'); upSegPaint(false); }
-lbPlay.addEventListener('click', () => playing ? stopPlay() : startPlay());
-document.getElementById('lbResume').addEventListener('click', () => { if (!playing) startPlay(); });
+lbPlay.addEventListener('click', () => { haptic('tick', true); playing ? stopPlay() : startPlay(); });
+document.getElementById('lbResume').addEventListener('click', () => { if (!playing) { haptic('tick', true); startPlay(); } });
 document.getElementById('playBtn').addEventListener('click', () => {
+  haptic('tick', true);
   STORYNAV = storyNav();
   NAV = STORYNAV.slice(); if (!NAV.length) return;
   openViewer(NAV[0]); startPlay(true);
@@ -4039,13 +4074,13 @@ function pointerEnd(e) {
   if (e.type === 'pointercancel') { upSettle(); return; }
   if (mode === 'swipe') {
     const dir = dx < 0 ? 1 : -1, nb = neighbour(cur, dir);
-    if (nb >= 0 && (Math.abs(dx) > innerWidth * .22 || Math.abs(gvx) > .45)) upSlide(dir, nb); else upSettle();
+    if (nb >= 0 && (Math.abs(dx) > innerWidth * .22 || Math.abs(gvx) > .45)) { haptic('tick', true); upSlide(dir, nb); } else upSettle();
     return;
   }
   if (mode === 'pull') { if (dy > 120 || gvy > .5) closeViewer(); else upSettle(); return; }
   if (mode === 'pan') { upClamp(); applyTransform(); return; }
   if (moved) { upSettle(); return; }
-  if (lb.classList.contains('show') && scale === 1) { playing ? stopPlay() : startPlay(); return; }   // Play the Day: a tap pauses and resumes
+  if (lb.classList.contains('show') && scale === 1) { haptic('tick', true); playing ? stopPlay() : startPlay(); return; }   // Play the Day: a tap pauses and resumes
   if (scale === 1) { upZoomAt(2.6, e.clientX, e.clientY); upClamp(); }
   else { scale = 1; tx = 0; ty = 0; }
   applyTransform();
@@ -4054,7 +4089,7 @@ stage.addEventListener('pointerup', pointerEnd); stage.addEventListener('pointer
 /* videos: swipe on the bar area is taken by the player, so allow swipe on the stage around it */
 let vX = null;
 stage.addEventListener('touchstart', e => { vX = elImg ? null : e.touches[0].clientX; }, { passive: true });
-stage.addEventListener('touchend', e => { if (vX === null) return; const dx = e.changedTouches[0].clientX - vX; if (Math.abs(dx) > 70) step(dx < 0 ? 1 : -1); }, { passive: true });
+stage.addEventListener('touchend', e => { if (vX === null) return; const dx = e.changedTouches[0].clientX - vX; if (Math.abs(dx) > 70 && step(dx < 0 ? 1 : -1)) haptic('tick', true); }, { passive: true });
 
 /* ── DOWNLOAD THE ORIGINAL ───────────────
    The originals sit on another address, where a plain download link would just open the file.
@@ -4172,6 +4207,7 @@ function upFlipIn(r) {
 }
 function closeViewer() {
   if (!lb.classList.contains('open') || upClosing) return;
+  haptic('tick', true);
   const from = elPh || stage.querySelector('video'), i = cur;
   const fin = () => { upClosing = false; closeViewerNow(); };
   if (document.fullscreenElement || !from) { closeViewerNow(); return; }
@@ -4331,7 +4367,7 @@ function hmSync() {
   if (HM.on && !playing && !document.hidden) { const p = a.play(); if (p) p.catch(() => {}); } else if (!a.paused) a.pause();
 }
 function hmPaint() { const b = document.getElementById('upMus'); if (b) { b.setAttribute('aria-pressed', HM.on ? 'true' : 'false'); b.setAttribute('aria-label', HM.on ? 'Music on' : 'Music off'); } }
-document.getElementById('upMus').addEventListener('click', () => { HM.on = !HM.on; hmEl(); hmSync(); hmPaint(); });
+document.getElementById('upMus').addEventListener('click', () => { haptic('tick', true); HM.on = !HM.on; hmEl(); hmSync(); hmPaint(); });
 document.addEventListener('visibilitychange', hmSync);
 window.addEventListener('pagehide', () => { if (HM.el) HM.el.pause(); });
 function upMutePaint() { const b = document.getElementById('lbMute'); b.setAttribute('aria-pressed', UPM.muted ? 'true' : 'false'); b.setAttribute('aria-label', UPM.muted ? 'Music off' : 'Music on'); }
