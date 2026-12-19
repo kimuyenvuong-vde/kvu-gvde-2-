@@ -90,7 +90,7 @@ body { font-family: 'EB Garamond', serif; background: var(--bg); color: var(--te
   font: 500 10px/1 'Cinzel', serif; letter-spacing: .2em; transition: border-color var(--up-t1), box-shadow var(--up-t2) var(--up-out), background var(--up-t1); }
 .up-pill:hover, .up-pill[aria-expanded="true"] { border-color: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 24%, transparent); }
 .up-pill svg { width: 16px; height: 16px; display: block; }
-/* header music: off until the visitor presses it; Gentle Hands, then Our Song, in a loop */
+/* header music: on by default (starts on the first tap when the browser blocks autoplay); Gentle Hands, then Our Song, in a loop */
 .up-mus { padding: 0 11px; margin-right: 8px; gap: 6px; }
 .up-mus-eq { display: none; align-items: flex-end; gap: 2px; height: 11px; }
 .up-mus-eq b { width: 2px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: upMusEq .9s ease-in-out infinite alternate; }
@@ -99,6 +99,34 @@ body { font-family: 'EB Garamond', serif; background: var(--bg); color: var(--te
 .up-mus[aria-pressed="true"] .up-mus-eq { display: inline-flex; }
 @keyframes upMusEq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .up-mus-eq b { animation: none; transform: scaleY(.6); } }
+/* the music pill: shows while the header music plays, large for its first seconds, then a small equalizer with a mute button */
+.hm-pill { position: fixed; z-index: 160; top: calc(var(--fx-top, 140px) + 10px); right: calc(14px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 999px; color: var(--text-bright); background: var(--up-glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: 0 10px 30px rgb(0 0 0 / .28), 0 0 22px color-mix(in srgb, var(--gold) 18%, transparent);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s linear .45s, padding .35s ease; }
+.hm-pill.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s, padding .35s ease; }
+.hm-pill.lbx, body.selecting .hm-pill { opacity: 0; visibility: hidden; pointer-events: none; }
+.hm-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; color: var(--gold); flex: none; }
+.hm-eq b { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; animation: upMusEq .8s ease-in-out infinite alternate; }
+.hm-eq b:nth-child(2) { animation-delay: -.25s; animation-duration: .7s; } .hm-eq b:nth-child(3) { animation-delay: -.55s; } .hm-eq b:nth-child(4) { animation-delay: -.4s; animation-duration: .95s; }
+.hm-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 180px; overflow: hidden; white-space: nowrap; transition: max-width .4s ease, opacity .3s ease; }
+.hm-txt small { font: 500 9px/1 'Cinzel', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-dim); }
+.hm-txt b { font: 500 18px/1.05 'Cormorant Garamond', serif; overflow: hidden; text-overflow: ellipsis; }
+.hm-off { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; cursor: pointer;
+  color: var(--bg); background: var(--gold); font: 600 10px/1 'Cinzel', serif; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; transition: padding .35s ease, background .2s ease, transform .15s ease; }
+.hm-off:hover { background: var(--text-bright); } .hm-off:active { transform: scale(.94); }
+.hm-off:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
+.hm-off svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hm-off span { overflow: hidden; max-width: 120px; transition: max-width .35s ease, opacity .25s ease; }
+.hm-pill:not(.big) { padding-left: 12px; gap: 8px; }
+.hm-pill:not(.big) .hm-txt { max-width: 0; opacity: 0; }
+.hm-pill:not(.big) .hm-off { padding: 0; width: 44px; }
+.hm-pill:not(.big) .hm-off span { max-width: 0; opacity: 0; }
+@media (max-width: 640px) {
+  .hm-pill { top: auto; right: auto; left: calc(12px + env(safe-area-inset-left)); bottom: calc(var(--up-rail-space) + 10px); max-width: calc(100vw - 24px); transform: translateY(8px) scale(.96); }
+  .hm-pill.on { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-eq b { animation: none; transform: scaleY(.6); } .hm-pill, .hm-pill.on { transition: opacity .2s ease, visibility 0s; transform: none; } }
 .up-pill-more { display: none; fill: currentColor; }
 .up-bite { transition: transform var(--up-t2) var(--up-out); }
 [data-theme="dark"] .up-bite { transform: translate(-5px, 1px); }
@@ -1188,6 +1216,11 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
   </div>
 </footer>
 
+<div class="hm-pill" id="hmPill" role="group" aria-label="Music">
+  <span class="hm-eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span>
+  <span class="hm-txt"><small data-i18n="mus_now">Now playing</small><b id="hmSong">Gentle Hands</b></span>
+  <button class="hm-off" id="hmOff" type="button" data-i18n-label="mus_off" aria-label="Music off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span data-i18n="mus_off">Music off</span></button>
+</div>
 <div class="lb idle" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-amb" id="lbAmb" aria-hidden="true"><img alt=""><img alt=""></div>
   <div class="lb-stage" id="lbStage"></div>
@@ -1242,7 +1275,7 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
 <script>
 /* ── TEXT ─────────────────────────────── */
 const T = {
-  en: { n_tea:"The family tea ceremony, a week after the wedding. Tap a photo to see it full screen and download the original.", ev_wed:"The Wedding", ev_wed_d:"29 August", ev_tea_d:"5 September", nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our wedding', heading:'The story of the day',
+  en: { n_tea:"The family tea ceremony, a week after the wedding. Tap a photo to see it full screen and download the original.", ev_wed:"The Wedding", ev_wed_d:"29 August", ev_tea_d:"5 September", nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', mus_off:'Music off', mus_on:'Music on', mus_now:'Now playing', eyebrow:'Our wedding', heading:'The story of the day',
         sel_btn:'↓ SELECT & DOWNLOAD', sel_one:'○ SELECT', sel_on:'✓ SELECTED', sel_hint:'Tap the circle to select, tap the photo to enlarge', sel_hint0:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY', v_extra:'✦ PHOTOS EXTRA', 
         n_story:'The day in nine chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, by chapter. Tap one to open it and download the original.',
         n_moments:'Photos taken seconds apart are bundled. Tap a moment to step through it.', n_wall:'The whole day on one wall. Tap a photo to open it.',
@@ -1261,7 +1294,7 @@ const T = {
         up_more:'Language, theme and more', up_lang:'Language', up_theme:'Dark theme', up_evs:'Celebrations', up_views:'Views', /* /up-h */
         /* up-s */ up_top:'Back to the first photo', up_place:'Noordwijkerhout', up_retry:'Try again', /* /up-s */
         /* up-v */ /* /up-v */ },
-  nl: { n_tea:"De theeceremonie met familie, een week na de bruiloft. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.", ev_wed:"De Bruiloft", ev_wed_d:"29 augustus", ev_tea_d:"5 september", nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", eyebrow:'Onze bruiloft', heading:'Het verhaal van de dag',
+  nl: { n_tea:"De theeceremonie met familie, een week na de bruiloft. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.", ev_wed:"De Bruiloft", ev_wed_d:"29 augustus", ev_tea_d:"5 september", nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", mus_off:'Muziek uit', mus_on:'Muziek aan', mus_now:'Nu speelt', eyebrow:'Onze bruiloft', heading:'Het verhaal van de dag',
         sel_btn:'↓ SELECTEER & DOWNLOAD', sel_one:'○ SELECTEER', sel_on:'✓ GESELECTEERD', sel_hint:'Tik op het rondje om te selecteren, op de foto om te vergroten', sel_hint0:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF', v_extra:"✦ FOTO'S EXTRA", 
         n_story:'De dag in negen hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, per hoofdstuk. Tik op een foto om hem te openen en het origineel te downloaden.",
         n_moments:"Foto's die seconden na elkaar zijn gemaakt, zijn gebundeld. Tik op een moment om erdoorheen te bladeren.", n_wall:'De hele dag op één muur. Tik op een foto om hem te openen.',
@@ -1280,7 +1313,7 @@ const T = {
         up_more:'Taal, thema en meer', up_lang:'Taal', up_theme:'Donker thema', up_evs:'Vieringen', up_views:'Weergave', /* /up-h */
         /* up-s */ up_top:'Terug naar de eerste foto', up_place:'Noordwijkerhout', up_retry:'Opnieuw proberen', /* /up-s */
         /* up-v */ /* /up-v */ },
-  it: { n_tea:"La cerimonia del tè in famiglia, una settimana dopo il matrimonio. Tocca una foto per vederla a schermo intero e scaricare l'originale.", ev_wed:"Il Matrimonio", ev_wed_d:"29 agosto", ev_tea_d:"5 settembre", nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', eyebrow:'Il nostro matrimonio', heading:'La storia della giornata',
+  it: { n_tea:"La cerimonia del tè in famiglia, una settimana dopo il matrimonio. Tocca una foto per vederla a schermo intero e scaricare l'originale.", ev_wed:"Il Matrimonio", ev_wed_d:"29 agosto", ev_tea_d:"5 settembre", nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', mus_off:'Musica off', mus_on:'Musica on', mus_now:'In riproduzione', eyebrow:'Il nostro matrimonio', heading:'La storia della giornata',
         sel_btn:'↓ SELEZIONA E SCARICA', sel_one:'○ SELEZIONA', sel_on:'✓ SELEZIONATA', sel_hint:'Tocca il cerchio per selezionare, la foto per ingrandire', sel_hint0:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA', v_extra:'✦ FOTO EXTRA', 
         n_story:"La giornata in nove capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, per capitolo. Tocca una foto per aprirla e scaricare l'originale.",
         n_moments:'Le foto scattate a pochi secondi di distanza sono raggruppate. Tocca un momento per sfogliarlo.', n_wall:'Tutta la giornata su un muro. Tocca una foto per aprirla.',
@@ -1299,7 +1332,7 @@ const T = {
         up_more:'Lingua, tema e altro', up_lang:'Lingua', up_theme:'Tema scuro', up_evs:'Celebrazioni', up_views:'Visualizzazione', /* /up-h */
         /* up-s */ up_top:'Torna alla prima foto', up_place:'Noordwijkerhout', up_retry:'Riprova', /* /up-s */
         /* up-v */ /* /up-v */ },
-  vi: { n_tea:"Lễ trà cùng gia đình, một tuần sau đám cưới. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.", ev_wed:"Đám Cưới", ev_wed_d:"29 tháng 8", ev_tea_d:"5 tháng 9", nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
+  vi: { n_tea:"Lễ trà cùng gia đình, một tuần sau đám cưới. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.", ev_wed:"Đám Cưới", ev_wed_d:"29 tháng 8", ev_tea_d:"5 tháng 9", nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', mus_off:'Tắt nhạc', mus_on:'Bật nhạc', mus_now:'Đang phát', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
         sel_btn:'↓ CHỌN & TẢI VỀ', sel_one:'○ CHỌN', sel_on:'✓ ĐÃ CHỌN', sel_hint:'Chạm vào vòng tròn để chọn, chạm vào ảnh để phóng to', sel_hint0:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI', v_extra:'✦ ẢNH ĐẶC BIỆT', 
         n_story:'Ngày cưới qua chín chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở và tải bản gốc.',
         n_moments:'Những ảnh chụp cách nhau vài giây được gom lại. Chạm vào một khoảnh khắc để xem lần lượt.', n_wall:'Cả ngày trên một bức tường. Chạm vào ảnh để mở.',
@@ -1333,7 +1366,7 @@ function setLang(code, auto) {
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (T[code][k]) el.textContent = T[code][k]; });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { const k = el.getAttribute('data-i18n-label'); if (T[code][k]) el.setAttribute('aria-label', T[code][k]); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { const k = el.getAttribute('data-i18n-title'); if (T[code][k]) el.title = T[code][k]; });
-  upHeadLang(code);
+  upHeadLang(code); try { hmPaint(); } catch (_) {}
   if (ITEMS.length) { render(); if (lb.classList.contains('open')) paintMeta(); }
 }
 /* theme: the new light grows as a circle from the switch (view transition); calm or no API: an instant swap */
@@ -1438,15 +1471,50 @@ function render() {
 }
 
 /* ── THE STORY ────────────────────────── */
-/* STORYNAV (Play the Day and stepping in the viewer) follows story.json: per chapter its opener, then its picks.
-   It never depends on where an effect draws a photo. */
+/* STORYNAV (Play the Day and stepping in the viewer) follows the story as it is laid out on screen: per chapter the
+   effect's photos where the effect sits, the opener, then the rows left to right and top to bottom. Each rendered
+   chapter keeps its own order in data-nav (an effect that falls back to the plain chapter rebuilds it), so the
+   viewer reads the page; without a rendered story the same order is worked out from story.json and FXPLAN. */
+function fxOwn(spec) { return spec ? [spec.hero, spec.photo, ...(spec.pass || [])].filter(Boolean) : []; }
+function fxSpec(c, motion) {
+  const spec = motion ? FXPLAN[c.k] || null : null;
+  if (!spec || typeof FX[spec.kind] !== 'function' || fxOwn(spec).some(id => byId.get(id) == null) || (spec.place === 'before' && c.p.indexOf(spec.at) < 0)) return null;
+  return spec;
+}
+/* the order one chapter shows its photos in, given the effect that is mounted (or null) */
+function chapterOrder(c, spec) {
+  const own = fxOwn(spec), taken = new Set(own); if (spec && spec.place === 'open') taken.add(c.o);
+  const fx = own.map(id => byId.get(id)), rows = ids => [].concat(...storyRowPlan(ids.filter(id => !taken.has(id))));
+  let out;
+  if (spec && spec.place === 'open') out = fx.concat(rows(c.p));
+  else if (spec && spec.place === 'before') { const k = c.p.indexOf(spec.at); out = [byId.get(c.o)].concat(rows(c.p.slice(0, k)), fx, rows(c.p.slice(k))); }
+  else out = [byId.get(c.o)].concat(rows(c.p));
+  return out;
+}
 function storyNav() {
-  const nav = [];
-  STORY.chapters.filter(c => (c.k === TEA) === (EV === 'tea')).forEach(c => {
-    if (byId.get(c.o) == null) return;
-    [c.o, ...c.p].forEach(id => { const i = byId.get(id); if (i != null) nav.push(i); });
-  });
+  const nav = [], seen = new Set(), add = i => { if (i != null && i >= 0 && !seen.has(i)) { seen.add(i); nav.push(i); } };
+  const secs = VIEW === 'story' ? [...tl.querySelectorAll('section.s-ch[data-nav]')] : [];
+  if (secs.length) secs.forEach(s => s.dataset.nav.split(',').forEach(v => { if (v !== '') add(+v); }));
+  else {
+    const motion = !FX.calm;
+    STORY.chapters.filter(c => (c.k === TEA) === (EV === 'tea')).forEach(c => { if (byId.get(c.o) != null) chapterOrder(c, fxSpec(c, motion)).forEach(add); });
+  }
   return nav;
+}
+/* the viewer's order for the view on screen: the story as laid out, or the grid tiles as they stand */
+function viewNav() {
+  if (VIEW === 'story') return (STORYNAV = storyNav());
+  const tiles = [...tl.querySelectorAll('.tile[data-i]')].map(b => +b.dataset.i);
+  return tiles.length ? tiles : evNav();
+}
+/* ?debug: the viewer's order against the photos in the page (effects show one photo at a time, so only the plain photos are compared) */
+function navCheck(nav) {
+  if (!/debug/.test(location.search)) return;
+  const dom = [...tl.querySelectorAll(VIEW === 'story' ? '.s-open[data-i], .s-ph[data-i]' : '.tile[data-i]')].map(b => +b.dataset.i);
+  const inDom = new Set(dom), sub = nav.filter(i => inDom.has(i)), miss = dom.filter(i => nav.indexOf(i) < 0);
+  let bad = 0; dom.forEach((i, k) => { if (sub[k] !== i) bad++; });
+  if (bad || miss.length) console.warn('[nav] order differs from the page', { view: VIEW, mismatches: bad, missing: miss.length, nav: sub.map(i => ITEMS[i].id), dom: dom.map(i => ITEMS[i].id) });
+  else console.info('[nav] order matches the page:', dom.length, 'photos,', nav.length, 'in the viewer');
 }
 function storyPhoto(i, cls, eager) {
   const t = T[lang], it = ITEMS[i], b = mk('button', cls); b.dataset.i = i; b.style.setProperty('--r', (it.w / it.h).toFixed(4));
@@ -1460,7 +1528,7 @@ function storyCloser(i) {
   const d = mk('div'); const own = STORY.closer[it.id]; d.appendChild(mk('p', '', own && own[lang] ? own[lang] : t.closer_txt)); if (own && own.b && own.b[lang]) d.appendChild(mk('p', 'cb', own.b[lang])); a.appendChild(im); a.appendChild(d); return a;
 }
 /* rows of one to three photos; a single upright photo left over at the end joins the first row that holds one wide photo */
-function storyRows(body, ids) {
+function storyRowPlan(ids) {
   const rows = []; let row = [];
   const ratio = i => ITEMS[i].w / ITEMS[i].h, sumOf = r => r.reduce((a, i) => a + ratio(i), 0);
   ids.forEach(id => {
@@ -1471,7 +1539,11 @@ function storyRows(body, ids) {
   if (row.length) rows.push(row);
   const last = rows[rows.length - 1];
   if (rows.length > 1 && last.length === 1 && ratio(last[0]) < 1.1) { const solo = rows.find(r => r !== last && r.length === 1 && ratio(r[0]) > 1.3); if (solo) { solo.push(last[0]); rows.pop(); } }
-  rows.forEach(list => {
+  return rows;
+}
+function storyRows(body, ids) {
+  const ratio = i => ITEMS[i].w / ITEMS[i].h, sumOf = r => r.reduce((a, i) => a + ratio(i), 0);
+  storyRowPlan(ids).forEach(list => {
     const r = mk('div', 's-row'); r.style.maxWidth = 'calc(84svh * ' + sumOf(list).toFixed(3) + ')';
     list.forEach(i => r.appendChild(storyPhoto(i, 's-ph'))); body.appendChild(r);
     list.forEach(i => { if (STORY.closer[ITEMS[i].id]) body.appendChild(storyCloser(i)); });
@@ -1511,6 +1583,7 @@ function storyChapter(c, n, motion) {
     const k = c.p.indexOf(spec.at);
     storyRows(body, rest(c.p.slice(0, k))); body.appendChild(stage); after(); storyRows(body, rest(c.p.slice(k)));
   } else { if (stage) after(); storyRows(body, rest(c.p)); }
+  sec.dataset.nav = chapterOrder(c, stage ? spec : null).join(',');
   const total = ITEMS.filter(it => it.c === c.k).length;
   const more = mk('button', 's-more', t.more.replace('{n}', total) + '  →'); more.dataset.go = c.k; body.appendChild(more);
   return sec;
@@ -3494,7 +3567,7 @@ tl.addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
   if (SELECTING && VIEW === 'all' && e.shiftKey && upSelLast >= 0 && b.classList.contains('tile')) { upSelRange(upSelLast, +b.dataset.i); return; }
   if (SELECTING && VIEW === 'all' && e.target.closest('.ck')) { toggleSel(+b.dataset.i); upSelLast = +b.dataset.i; return; }
-  NAV = VIEW === 'story' ? STORYNAV : VIEW === 'favs' ? ITEMS.map((it, i) => FAVS.has(it.id) && inEv(it) ? i : -1).filter(i => i >= 0) : evNav();
+  NAV = viewNav(); navCheck(NAV);
   haptic('tick', true); upOpenFrom(+b.dataset.i, b);
 });
 
@@ -4370,23 +4443,80 @@ function upMusicOff() {
   const a = UPM.el; if (!a || a.paused) return;
   upGainTo(0, 1.5); clearTimeout(UPM.t); UPM.t = setTimeout(() => { if (!playing) a.pause(); }, 1600);
 }
-/* ── header music: never autoplays. The button plays "Gentle Hands" then "Our Song", round and round; it steps aside while
-   Play the Day runs its own beat-matched song, and pauses when the tab is hidden. ── */
-const HM = { list: ['../../Gentle%20Hands.mp3', '../music.mp3'], i: 0, el: null, on: false };
+/* ── header music: on by default. It tries to play on load; a browser that blocks that gets it on the visitor's first tap,
+   click or key anywhere (scrolling does not count). "Gentle Hands" then "Our Song", round and round; it steps aside while
+   Play the Day runs its own beat-matched song, and pauses when the tab is hidden. Turning it off is kept on the device
+   (weddingMusicOff) so it never starts by itself again; turning it on clears that. The pill shows while it plays. ── */
+const HM = { list: ['../../Gentle%20Hands.mp3', '../music.mp3'], names: ['Gentle Hands', 'Our Song'], i: 0, el: null, on: false, armed: false, raf: 0, big: 0, pt: 0, tok: 0, vol: .5 };
+const HM_KEY = 'weddingMusicOff';
+const hmStored = () => { try { return localStorage.getItem(HM_KEY) === '1'; } catch (_) { return false; } };
 function hmEl() {
   if (HM.el) return HM.el;
-  const a = new Audio(); a.preload = 'none'; a.src = HM.list[0]; a.volume = .7;
-  a.addEventListener('ended', () => { HM.i = (HM.i + 1) % HM.list.length; a.src = HM.list[HM.i]; if (HM.on && !playing) a.play().catch(() => {}); });
+  const a = new Audio(); a.preload = hmStored() ? 'none' : 'auto'; a.src = HM.list[0]; a.volume = 0;   // on by default: buffered before the first tap
+  a.addEventListener('ended', () => { HM.i = (HM.i + 1) % HM.list.length; a.src = HM.list[HM.i]; hmSong(); if (HM.on && !playing) a.play().catch(() => {}); });
+  ['play', 'playing', 'pause'].forEach(ev => a.addEventListener(ev, hmPillSync));
   return (HM.el = a);
+}
+/* volume ramp (iOS ignores element volume: there it simply starts and stops) */
+function hmFade(to, s, done) {
+  const a = HM.el; if (!a) return; cancelAnimationFrame(HM.raf);
+  const v0 = a.volume, t0 = performance.now();
+  const tick = now => { const k = Math.min(1, (now - t0) / (s * 1000)); a.volume = Math.max(0, Math.min(1, v0 + (to - v0) * k)); if (k < 1) HM.raf = requestAnimationFrame(tick); else if (done) done(); };
+  HM.raf = requestAnimationFrame(tick);
+}
+/* start from silence and fade in over 2 s; resolves once the browser lets it play. A refusal comes at once; a play that is
+   still buffering after 150 ms was allowed, so the pill and the header show it already. */
+function hmStart() {
+  const a = hmEl();
+  if (playing || document.hidden) return Promise.reject(new Error('busy'));
+  if (!a.paused && HM.on) return Promise.resolve();
+  cancelAnimationFrame(HM.raf); a.volume = 0;
+  const tok = ++HM.tok, go = () => { if (tok !== HM.tok || HM.on) return; HM.on = true; HM.armed = false; hmPaint(); hmBig(); };
+  const early = setTimeout(go, 150);
+  return Promise.resolve(a.play()).then(() => { clearTimeout(early); if (tok !== HM.tok) return; go(); hmFade(HM.vol, 2); },
+    e => { clearTimeout(early); if (tok === HM.tok && HM.on) { HM.on = false; HM.armed = !hmStored(); hmPaint(); hmPillSync(); } throw e; });
 }
 function hmSync() {
   const a = HM.el; if (!a) return;
-  if (HM.on && !playing && !document.hidden) { const p = a.play(); if (p) p.catch(() => {}); } else if (!a.paused) a.pause();
+  if (HM.on && !playing && !document.hidden) { if (a.volume < .05) hmFade(HM.vol, 1.2); const p = a.play(); if (p) p.catch(() => {}); } else if (!a.paused) a.pause();
 }
-function hmPaint() { const b = document.getElementById('upMus'); if (b) { b.setAttribute('aria-pressed', HM.on ? 'true' : 'false'); b.setAttribute('aria-label', HM.on ? 'Music on' : 'Music off'); } }
-document.getElementById('upMus').addEventListener('click', () => { haptic('tick', true); HM.on = !HM.on; hmEl(); hmSync(); hmPaint(); });
+function hmOff() {
+  HM.tok++; HM.on = false; HM.armed = false; try { localStorage.setItem(HM_KEY, '1'); } catch (_) {}
+  hmPaint(); hmPillSync();
+  if (HM.el && !HM.el.paused) hmFade(0, .4, () => { if (!HM.on && HM.el) HM.el.pause(); });
+}
+function hmOn() { try { localStorage.removeItem(HM_KEY); } catch (_) {} HM.armed = false; hmStart().catch(() => {}); }
+function hmSong() { const s = document.getElementById('hmSong'); if (s) s.textContent = HM.names[HM.i] || ''; }
+/* the large pill for the first 8 s of a start, then the compact one */
+function hmBig() { const p = document.getElementById('hmPill'); clearTimeout(HM.big); p.classList.add('big'); HM.big = setTimeout(() => p.classList.remove('big'), 8000); hmPillSync(); }
+function hmPillSync() {
+  clearTimeout(HM.pt);
+  HM.pt = setTimeout(() => { const a = HM.el, show = !!(HM.on && a && !a.paused); document.getElementById('hmPill').classList.toggle('on', show); }, 120);
+}
+function hmPaint() {
+  const b = document.getElementById('upMus'), t = T[lang] || T.en; if (!b) return;
+  b.setAttribute('aria-pressed', HM.on ? 'true' : 'false'); b.setAttribute('aria-label', HM.on ? t.mus_off : t.mus_on); b.title = HM.on ? t.mus_off : t.mus_on;
+}
+const hmTap = () => { if (window.haptic) window.haptic('tick', true); };
+document.getElementById('upMus').addEventListener('click', () => { hmTap(); HM.on ? hmOff() : hmOn(); });
+document.getElementById('hmOff').addEventListener('click', e => { e.stopPropagation(); hmTap(); hmOff(); });
 document.addEventListener('visibilitychange', hmSync);
 window.addEventListener('pagehide', () => { if (HM.el) HM.el.pause(); });
+/* the pill steps aside while the viewer is open (the viewer has its own mute) */
+new MutationObserver(() => document.getElementById('hmPill').classList.toggle('lbx', lb.classList.contains('open'))).observe(lb, { attributes: true, attributeFilter: ['class'] });
+/* autostart: on load, else on the first real gesture (taps on the music controls, Play the Day and the viewer are left to their own buttons) */
+if (!hmStored()) {
+  HM.armed = true;
+  const evs = ['pointerdown', 'touchend', 'keydown', 'click'];
+  const unarm = () => evs.forEach(ev => removeEventListener(ev, onGesture, true));
+  function onGesture(e) {
+    if (!HM.armed) { unarm(); return; }
+    if (e.target && e.target.closest && e.target.closest('#upMus, #hmPill, #playBtn, #lb')) return;
+    hmStart().then(unarm, () => {});
+  }
+  evs.forEach(ev => addEventListener(ev, onGesture, { capture: true, passive: true }));
+  hmStart().then(unarm, () => {});
+}
 function upMutePaint() { const b = document.getElementById('lbMute'); b.setAttribute('aria-pressed', UPM.muted ? 'true' : 'false'); b.setAttribute('aria-label', UPM.muted ? 'Music off' : 'Music on'); }
 document.getElementById('lbMute').addEventListener('click', e => {
   e.stopPropagation(); UPM.muted = !UPM.muted; try { sessionStorage.setItem('weddingPlayMute', UPM.muted ? '1' : '0'); } catch (_) {}
@@ -4500,7 +4630,7 @@ Promise.all([fetch('manifest.json', { cache: 'no-cache' }).then(r => { if (!r.ok
   if (!STORY.chapters.length && VIEW === 'story') VIEW = 'all';
   render();
   const id = location.hash.slice(1), i = id ? ITEMS.findIndex(x => x.id === id) : -1;
-  if (i >= 0) { openViewer(i); const tile = tl.querySelector('[data-i="' + i + '"]'), ay = FX.anchorFor(i); if (ay != null) window.scrollTo({ top: ay, behavior: 'instant' }); else if (tile) tile.scrollIntoView({ block: 'center' }); }
+  if (i >= 0) { NAV = viewNav(); if (NAV.indexOf(i) < 0) NAV = null; openViewer(i); const tile = tl.querySelector('[data-i="' + i + '"]'), ay = FX.anchorFor(i); if (ay != null) window.scrollTo({ top: ay, behavior: 'instant' }); else if (tile) tile.scrollIntoView({ block: 'center' }); }
 }).catch(e => { if (e) console.error(e); UPS.tray(true); });
 }
 start();

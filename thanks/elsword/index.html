@@ -19,8 +19,8 @@
 }
 @supports (height: 1svh) { :root { --sv: 1svh; } }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 var(--ui); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); overflow-x: hidden; overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 var(--ui); overflow-x: hidden; overflow-x: clip; max-width: 100%; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #fx { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
@@ -100,7 +100,7 @@ body.waiting .tap { display: block; }
 @keyframes nudge { 0%, 100% { transform: translateY(0) rotate(45deg); opacity: .5; } 50% { transform: translateY(6px) rotate(45deg); opacity: 1; } }
 
 /* ===================================== dungeon start (once, on the first scroll) ===================================== */
-.dstart { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: grid; place-items: center; visibility: hidden; }
+.dstart { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: grid; place-items: center; visibility: hidden; overflow: hidden; overflow: clip; }
 .dstart.go { visibility: visible; }
 .ds-rune { position: absolute; width: min(120vw, 120svh); height: min(120vw, 120svh); opacity: 0; color: var(--el); }
 .dstart.go .ds-rune { animation: dsRune 2.4s var(--out) both; }
