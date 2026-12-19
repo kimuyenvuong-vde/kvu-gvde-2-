@@ -227,7 +227,6 @@ body.calm .cut-art { opacity: 1; animation: none; transform: translate(0, -50%);
 .cut-p { display: block; margin-top: 10px; font: 800 clamp(10px, 1.2vw, 13px)/1 var(--ui); letter-spacing: .34em; text-transform: uppercase; color: var(--c2); opacity: 0; }
 .cut.go .cut-p { animation: sIn 1.85s var(--out) both; }
 body.calm .cut-p { opacity: 1; animation: none; }
-@media (max-width: 520px) { .map em { width: 5px !important; } .map i { width: 8px !important; height: 8px !important; } }
 /* a photo scene: the print is cut open by a slash, in a game frame, with a quest-log caption beside it */
 .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(28px, 4vw, 60px); padding: 70px 4vw 70px; will-change: transform, opacity; }
 .scene.flip { flex-direction: row-reverse; }
@@ -377,15 +376,84 @@ body.calm .cut-p { opacity: 1; animation: none; }
 .dn.crit { font-size: 46px; color: #FFE27A; text-shadow: 3px 3px 0 #6b2a00, 0 0 18px rgba(255,140,40,1); }
 .dn.word { font: 900 22px/1 var(--cut); letter-spacing: .1em; color: #ff4a5e; text-shadow: 2px 2px 0 #000, 0 0 12px rgba(255,60,80,.9); }
 @keyframes dn { 0% { opacity: 0; transform: translate(-50%, -20%) scale(1.8); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(.95); } 22% { transform: translate(-50%, -50%) scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1); } }
-.map { position: fixed; z-index: 20; left: max(16px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 0; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity 1s var(--soft), transform 1s var(--out); }
-body.indg .map { opacity: 1; transform: none; }
 body:not(.indg) .combo { opacity: 0; transform: translateX(20px); }
-.map i { --c: #fff; position: relative; width: 11px; height: 11px; transform: rotate(45deg); border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); background: rgba(6,7,13,.7); transition: background .4s, box-shadow .4s; }
-.map i.done { background: var(--c); }
-.map i.cur { background: var(--c); box-shadow: 0 0 calc(4px + 12px * var(--b, 0)) var(--c); }
-.map em { width: 22px; height: 2px; background: rgba(255,255,255,.12); position: relative; }
-.map em::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform: scaleX(var(--f, 0)); transform-origin: 0 50%; }
-.map label { margin-left: 14px; font: 800 11px/1 var(--ui); letter-spacing: .26em; color: var(--ink); text-transform: uppercase; }
+
+/* ===================================== the journey: one painted town per part of the night, from Ruben to Elysion ===================================== */
+.towns { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.town { position: absolute; left: -4%; right: -4%; top: -7%; bottom: -7%; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.town.vis { visibility: visible; }
+.town { background: var(--sky); }
+/* a slow Ken Burns drift, a different way in every town */
+.t-in { position: absolute; inset: 0; animation: townDrift var(--kd, 40s) ease-in-out infinite alternate; }
+.town:not(.vis) .t-in { animation-play-state: paused; }
+.t-art { position: absolute; inset: 0; transition: opacity 1.2s var(--soft); }
+.t-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-img { position: absolute; inset: 0; background: 62% 42% / cover no-repeat; opacity: 0; transition: opacity 1.2s var(--soft); }
+.town.img .t-img { opacity: .8; }
+.town.img .t-art { opacity: 0; }
+@media (max-aspect-ratio: 1/1) { .t-img { background-position: 56% 40%; } }
+@keyframes townDrift { from { transform: translate3d(var(--kx0, -1.4%), var(--ky0, .6%), 0) scale(var(--ks0, 1.03)); } to { transform: translate3d(var(--kx1, 1.4%), var(--ky1, -.8%), 0) scale(var(--ks1, 1.09)); } }
+/* passing into a new town: a short El-blue teleport glow with a light sweep, and a small name card */
+.warp { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; }
+.warp::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(143,227,255,.38), rgba(42,91,255,.12) 55%, transparent 75%); }
+.warp::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(200,240,255,.28) 45%, rgba(255,255,255,.4) 50%, rgba(200,240,255,.28) 55%, transparent); transform: translateX(0) skewX(-12deg); }
+.warp.go { animation: warpA .85s var(--soft) both; }
+.warp.go::after { animation: warpS .85s var(--out) both; }
+@keyframes warpA { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes warpS { to { transform: translateX(420%) skewX(-12deg); } }
+.tcard { position: fixed; z-index: 23; left: 50%; top: calc(env(safe-area-inset-top) + 92px); transform: translateX(-50%); pointer-events: none; text-align: center; opacity: 0; padding: 10px 26px 11px;
+  background: linear-gradient(90deg, transparent, rgba(6,7,13,.78) 18%, rgba(6,7,13,.78) 82%, transparent); white-space: nowrap; }
+.tcard::before, .tcard::after { content: ""; position: absolute; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold2), transparent); }
+.tcard::before { top: 0; } .tcard::after { bottom: 0; }
+.tcard small { display: block; font: 800 10px/1 var(--ui); letter-spacing: .34em; text-transform: uppercase; color: var(--gold2); }
+.tcard b { display: block; margin-top: 6px; font: 900 30px/1 var(--cut); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(95,212,255,.8); }
+.tcard.go { animation: tcard 2.6s var(--soft) both; }
+@keyframes tcard { 0% { opacity: 0; transform: translate(-50%, 10px); } 16% { opacity: 1; transform: translate(-50%, 0); } 78% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+body.calm .warp, body.calm .tcard { display: none; }
+/* the shade on top keeps the photos and the words in front readable */
+.towns::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 72% 62% at 50% 46%, rgba(6,7,13,.42), rgba(6,7,13,.88) 100%), linear-gradient(rgba(6,7,13,.66), rgba(6,7,13,.26) 28%, rgba(6,7,13,.3) 62%, rgba(6,7,13,.86)); }
+body.calm .t-in { animation: none; }
+
+/* ===================================== the route: a world map along the bottom, every town a button ===================================== */
+.route { --nn: 11; position: fixed; z-index: 22; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); width: min(1060px, calc(100vw - 24px)); display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 18px;
+  background: linear-gradient(rgba(12,14,28,.9), rgba(6,7,13,.94)); border: 1px solid rgba(233,185,73,.32); border-radius: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.06);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 14px); transition: opacity .6s var(--soft), transform .6s var(--out), visibility 0s .6s; }
+body.onmap .route { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .6s var(--soft), transform .6s var(--out); }
+.rt-now { flex: none; min-width: 112px; display: grid; gap: 3px; }
+.rt-now small { font: 800 9px/1 var(--ui); letter-spacing: .3em; text-transform: uppercase; color: var(--gold2); }
+.rt-now b { font: 900 22px/1 var(--cut); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 0 14px rgba(95,212,255,.55); white-space: nowrap; }
+.rt-now span { font: 700 10px/1 var(--ui); letter-spacing: .2em; color: rgba(220,230,255,.5); }
+.rt-sc { position: relative; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.rt-sc::-webkit-scrollbar { display: none; }
+.rt-l { position: relative; display: flex; margin: 0; padding: 0; list-style: none; min-width: calc(var(--nn) * 66px); }
+.rt-l li { flex: 1 0 66px; display: flex; }
+.rt-path { position: absolute; z-index: 0; top: 15px; height: 2px; left: calc(50% / var(--nn)); right: calc(50% / var(--nn)); background: repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 6px, transparent 6px 11px); pointer-events: none; }
+.rt-fill { position: absolute; inset: -1px 0; background: linear-gradient(90deg, #9A6418, var(--gold2) 60%, #FFF3C4); box-shadow: 0 0 8px rgba(233,185,73,.7); transform: scaleX(0); transform-origin: 0 50%; }
+.rt-me { position: absolute; z-index: 3; left: 0; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 28%, #8FE3FF 42%, rgba(95,212,255,0) 72%); box-shadow: 0 0 calc(10px + 12px * var(--b, 0)) rgba(95,212,255,.9); }
+.rt-n { appearance: none; -webkit-appearance: none; position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 2px 4px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  color: rgba(220,230,255,.5); font: 800 11px/1 var(--ui); letter-spacing: .14em; font-variant-caps: all-small-caps; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: color .3s; }
+.rt-n:hover, .rt-n:focus-visible { color: #fff; }
+.rt-n:focus-visible { outline: 2px solid var(--gold2); outline-offset: -2px; }
+.rt-d { width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid rgba(233,185,73,.65); background: #0b0d18; transition: background .4s, box-shadow .4s, transform .4s; }
+.rt-n.done .rt-d { background: var(--gold2); }
+.rt-n.done { color: rgba(240,225,190,.75); }
+.rt-n[aria-current] { color: #fff; }
+.rt-n[aria-current] .rt-d { background: #fff; border-color: #fff; transform: rotate(45deg) scale(1.25); box-shadow: 0 0 12px rgba(95,212,255,.9); }
+.rt-n svg { width: 22px; height: 22px; margin: -5px 0 -5px; color: #ff4d6a; filter: drop-shadow(0 0 5px rgba(255,77,106,.7)); }
+.rt-n.done svg { color: var(--gold2); filter: none; }
+.rt-n.boss[aria-current] svg { color: #fff; filter: drop-shadow(0 0 8px #ff4d6a); }
+.clear { padding-bottom: calc(10svh + 90px) !important; }
+body.calm .route { display: none; }
+@media (max-width: 759px) {
+  .route { width: calc(100vw - 16px); gap: 10px; padding: 6px 6px 6px 12px; border-radius: 12px; }
+  .rt-now { min-width: 76px; gap: 2px; }
+  .rt-now b { font-size: 16px; }
+  .rt-now small, .rt-now span { font-size: 8px; letter-spacing: .2em; }
+  .rt-l { min-width: calc(var(--nn) * 60px); }
+  .rt-l li { flex-basis: 60px; }
+  .rt-n { font-size: 10px; letter-spacing: .1em; }
+}
 
 /* debug overlay, only with ?debug */
 #dbg { position: fixed; z-index: 99; right: 8px; top: 60px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: #9f9; background: rgba(0,0,0,.72); padding: 8px 10px; white-space: pre; pointer-events: none; }
@@ -418,8 +486,6 @@ body.calm .cl-rune svg, body.calm .logo .lg-mark, body.calm .logo .lg-shine, bod
 body.calm .ds-calm { display: block; text-align: center; padding: 10svh 18px 0; }
 body.calm .ds-calm b { display: block; font: 900 clamp(40px, 8vw, 90px)/.9 var(--cut); color: #fff; text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 0 24px rgba(95,212,255,.7); }
 body.calm .ds-calm span { display: block; margin-top: 12px; font: 700 12px/1 var(--ui); letter-spacing: .38em; color: var(--gold2); text-transform: uppercase; }
-body.calm .map { display: none; }
-@media (max-width: 520px) { .map em { width: 9px; } .map i { width: 9px; height: 9px; } .map label { margin-left: 10px; letter-spacing: .18em; } }
 
 /* epic loot: after the White Queen falls, Gin-san drops as an epic item (bounce, wobble, flush) */
 .loot { position: absolute; z-index: 10; left: 50%; top: 58%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; visibility: hidden; }
@@ -470,6 +536,9 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
   <symbol id="el" viewBox="0 0 40 48"><path d="M20 1 L33 16 L20 47 L7 16 Z" fill="url(#gEl)"/><path d="M20 1 L20 47 M7 16 H33 M20 1 L13 16 L20 47 L27 16 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9"/><path d="M20 4 L29 16 L20 12 Z" fill="#fff" fill-opacity=".5"/></symbol>
 </svg>
 
+<div class="towns" id="towns" aria-hidden="true"></div>
+<div class="warp" id="warp" aria-hidden="true"></div>
+<div class="tcard" id="tcard" aria-hidden="true"><small>Now entering</small><b id="tcard-n">Ruben</b></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="vig" aria-hidden="true"></div>
 
@@ -637,7 +706,10 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
 </div>
 <div class="combo" id="combo" aria-hidden="true"><b id="combo-n">0</b><span>Combo</span></div>
 <div id="dmg" aria-hidden="true"></div>
-<div class="map" id="map" aria-hidden="true"><i style="--c:#FF5A3D"></i><em></em><i style="--c:#FF3D6E"></i><em></em><i style="--c:#4D8DFF"></i><em></em><i style="--c:#5CC2FF"></i><em></em><i style="--c:#FFB23D"></i><label id="map-l">Stage 1</label></div>
+<nav class="route" id="route" aria-label="World map: jump to a town">
+  <div class="rt-now" aria-live="polite"><small>Now in</small><b id="rt-name">Ruben</b><span id="rt-step">1 / 11</span></div>
+  <div class="rt-sc" id="rt-sc"><ol class="rt-l" id="rt-l"><i class="rt-path" aria-hidden="true"><i class="rt-fill" id="rt-fill"></i><i class="rt-me" id="rt-me"></i></i></ol></div>
+</nav>
 
 <script src="./skillfx.js" defer></script>
 <script>
@@ -770,13 +842,6 @@ var ART = { lk: 'p/c-lk.webp', bm: 'p/c-bm.webp', rs: 'p/c-rs.webp', tt: 'p/c-tt
       main.insertBefore(sec, afterBoss ? awaken : boss);
       n++;
     });
-  });
-  /* the dungeon map: one node per group on the page */
-  var map = document.getElementById('map'), lab = document.getElementById('map-l');
-  [].forEach.call(map.querySelectorAll('i, em'), function (e) { e.remove(); });
-  used.forEach(function (G, i) {
-    if (i) map.insertBefore(document.createElement('em'), lab);
-    var d = document.createElement('i'); d.style.setProperty('--c', G.g === 'boss' ? COLS.rs[0] : G.g === 'final' ? COLS.sd[0] : COLS[G.ck || G.k][0]); map.insertBefore(d, lab);
   });
   window.__GROUPS = used;
   /* the Dungeon Start banner names the first stage on the page */
@@ -967,7 +1032,7 @@ var tracks = [].slice.call(document.querySelectorAll('.track')).map(function (se
   }
   return T;
 });
-var clearSec = $('clear'), mapEl = $('map'), mapNodes = [].slice.call(mapEl.querySelectorAll('i')), mapLines = [].slice.call(mapEl.querySelectorAll('em')), mapL = $('map-l'), stgEl = $('stg');
+var clearSec = $('clear'), routeEl = $('route'), stgEl = $('stg');
 
 /* the clear screen plays once it is in view */
 var maxCombo = 0;
@@ -1015,6 +1080,7 @@ function retire(sn) { if (sn.seen) return; sn.seen = true; sn.el.style.scrollSna
 /* the hold is done in script only: CSS scroll-snap would pull the page back when the visitor turns round to scroll up */
 function setHold(sn) { if (sn === holding) return; holding = sn; }
 function snapCheck() {
+  if (jumpOn) { lastSY = scrollY; return; }
   if (!SNAPS.length) return;
   var prev = lastSY, y = scrollY, down = y > prev; lastSY = y;
   /* going up always lets go: a stop never traps */
@@ -1043,6 +1109,7 @@ addEventListener('touchstart', function (e) { touchY = e.touches[0] ? e.touches[
 addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t || touchY == null) return; if (t.clientY > touchY + 2) goingUp(); touchY = t.clientY; }, { passive: true });
 addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) goingUp(); });
 function snapStep() {
+  if (jumpOn) return;
   var sn = holding; if (!sn) return;
   var now = performance.now();
   if (!sn.engT) sn.engT = now;
@@ -1067,7 +1134,7 @@ function measure() {
   GSPAN = []; tracks.forEach(function (T) { var g = GI[T.g], s0 = GSPAN[g]; if (!s0) GSPAN[g] = [T.top, T.top + T.h]; else { s0[0] = Math.min(s0[0], T.top); s0[1] = Math.max(s0[1], T.top + T.h); } });
   SNAPDEF.forEach(function (sn) { sn.y = Math.round(sn.el.getBoundingClientRect().top + sy); });
   SNAPS = SNAPDEF.slice().sort(function (a, b) { return a.y - b.y; });
-  fxMeasure();
+  fxMeasure(); townsMeasure();
 }
 
 /* ---------- one photo stage ---------- */
@@ -1207,7 +1274,7 @@ function dungeonStart() {
 var startArm = scrollY < innerHeight * 0.5;   /* a visit restored further down the page does not play it */
 /* the banner gets its own soft stop just below the title, so a first fling does not skip it */
 if (!calm) addSnap(document.body, 'calc(var(--sv) * 55)', function (now) { return !startArm || (startDone && now > startAt + 2300); });
-addEventListener('scroll', function () { if (!startDone && startArm && scrollY > 24) dungeonStart(); if (scrollY < 4) startArm = true; }, { passive: true });
+addEventListener('scroll', function () { if (jumpOn) return; if (!startDone && startArm && scrollY > 24) dungeonStart(); if (scrollY < 4) startArm = true; }, { passive: true });
 addEventListener('scroll', snapCheck, { passive: true });
 
 /* ===================================================== the canvas: El shards, rune light, slashes ===================================================== */
@@ -1319,8 +1386,243 @@ function fxFrame(now, dt, B, active) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 
+/* ===================================================== the journey: towns behind the page, a route map along the bottom ===================================================== */
+/* every part of the night is a town from the game, in the order you reach them there: Ruben first, Elysion at the end.
+   Each town shows p/town-<id>.webp when that file exists; until then a painted stand-in made here. */
+var TOWNS = [
+  { id: 'ruben', n: 'Ruben', gs: ['guild', 'guild2'] },
+  { id: 'elder', n: 'Elder', gs: ['bar'] },
+  { id: 'bethma', n: 'Bethma', gs: ['booth2'] },
+  { id: 'altera', n: 'Altera', gs: ['eun', 'day'] },
+  { id: 'feita', n: 'Feita', gs: ['ceremony', 'aisle2'] },
+  { id: 'velder', n: 'Velder', gs: ['garden'] },
+  { id: 'hamel', n: 'Hamel', gs: ['boss'], boss: true },
+  { id: 'sander', n: 'Sander', gs: ['dinner', 'party'] },
+  { id: 'lanox', n: 'Lanox', gs: ['booth', 'late'] },
+  { id: 'atlas', n: 'Atlas', gs: ['inn'] },
+  { id: 'elysion', n: 'Elysion', gs: ['final'] }
+];
+/* the painted stand-ins: a sky in CSS and a soft silhouette in SVG (1600 x 900, cropped to the screen) */
+var PAINT = (function () {
+  var W = 1600, H = 900;
+  function f(n) { return Math.round(n); }
+  function ridge(y, amp, n, seed, fill, op) {
+    var R = rng(seed), d = 'M0 ' + H + ' L0 ' + f(y + (R() - .5) * amp);
+    for (var i = 1; i <= n; i++) d += ' L' + f(i * W / n) + ' ' + f(y + (R() - .5) * amp);
+    return '<path d="' + d + ' L' + W + ' ' + H + 'Z" fill="' + fill + '" opacity="' + op + '"/>';
+  }
+  function dunes(y, amp, seed, fill, op) {
+    var R = rng(seed), d = 'M0 ' + H + ' L0 ' + y, x = 0;
+    while (x < W) { var w = 260 + R() * 260; d += ' Q' + f(x + w / 2) + ' ' + f(y - amp * (0.5 + R())) + ' ' + f(x + w) + ' ' + f(y + (R() - .5) * amp * .4); x += w; }
+    return '<path d="' + d + ' L' + W + ' ' + H + 'Z" fill="' + fill + '" opacity="' + op + '"/>';
+  }
+  function pines(y, count, seed, h, fill, op) {
+    var R = rng(seed), s = '';
+    for (var i = 0; i < count; i++) { var x = R() * W, hh = h * (0.6 + R() * 0.7), w = hh * 0.34, b = y + R() * 30; s += 'M' + f(x) + ' ' + f(b - hh) + ' L' + f(x + w) + ' ' + f(b) + ' L' + f(x - w) + ' ' + f(b) + 'Z '; }
+    return '<path d="' + s + '" fill="' + fill + '" opacity="' + op + '"/>';
+  }
+  function skyline(y, count, seed, minH, maxH, fill, op, spire, win) {
+    var R = rng(seed), s = '', w2 = '', x = -20;
+    while (x < W) {
+      var w = 40 + R() * 80, h = minH + R() * (maxH - minH);
+      s += '<rect x="' + f(x) + '" y="' + f(y - h) + '" width="' + f(w) + '" height="' + f(h + H - y) + '"/>';
+      if (spire && R() < spire) s += '<path d="M' + f(x) + ' ' + f(y - h) + ' L' + f(x + w / 2) + ' ' + f(y - h - w * 1.4) + ' L' + f(x + w) + ' ' + f(y - h) + 'Z"/>';
+      if (win) for (var k = 0; k < 4; k++) if (R() < .55) w2 += '<rect x="' + f(x + 8 + R() * (w - 18)) + '" y="' + f(y - h + 14 + R() * (h - 20)) + '" width="5" height="7"/>';
+      x += w + count;
+    }
+    return '<g fill="' + fill + '" opacity="' + op + '">' + s + '</g>' + (win ? '<g fill="' + win + '" opacity=".75">' + w2 + '</g>' : '');
+  }
+  function glow(x, y, r, col, op) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + col + '" opacity="' + op + '" filter="url(#tg-big)"/>'; }
+  function shafts(xs, op) { return xs.map(function (x) { return '<path d="M' + x + ' -20 L' + (x + 90) + ' -20 L' + (x + 330) + ' ' + H + ' L' + (x + 120) + ' ' + H + 'Z" fill="#fff" opacity="' + op + '"/>'; }).join(''); }
+  var A = {
+    ruben: ['linear-gradient(180deg, #132a2a 0%, #24503e 42%, #3a6a46 60%, #0d1a13 100%)',
+      glow(1120, 300, 150, '#ffe9a8', .22) + ridge(470, 70, 9, 3, '#4f8062', .5) +
+      '<g fill="#1f4632" opacity=".85"><path d="M1236 640 C1240 520 1228 440 1250 360 L1270 360 C1290 440 1280 520 1290 640Z"/><circle cx="1260" cy="300" r="110"/><circle cx="1180" cy="350" r="80"/><circle cx="1340" cy="345" r="86"/><circle cx="1262" cy="220" r="80"/></g>' +
+      ridge(600, 36, 12, 7, '#1d3a2a', .95) + pines(610, 26, 5, 120, '#173022', .95) +
+      '<path d="M690 900 C760 800 640 720 770 640 S930 590 840 560" fill="none" stroke="#9be3ee" stroke-width="34" stroke-linecap="round" opacity=".32"/>' +
+      '<g fill="#10241a"><rect x="400" y="600" width="70" height="44"/><path d="M390 602 L435 566 L480 602Z"/><rect x="980" y="612" width="80" height="44"/><path d="M970 614 L1020 574 L1070 614Z"/></g>' +
+      '<g fill="#ffd27a" opacity=".75"><rect x="428" y="616" width="10" height="12"/><rect x="1012" y="628" width="10" height="12"/></g>'],
+    elder: ['linear-gradient(180deg, #17131f 0%, #352a40 46%, #6b4a4a 68%, #120d14 100%)',
+      glow(380, 380, 140, '#ffb37a', .16) + ridge(520, 60, 8, 11, '#4a3b52', .5) +
+      '<g fill="#221a28"><rect x="260" y="590" width="1080" height="320"/>' + (function () { var t = ''; for (var x = 260; x < 1340; x += 44) t += '<rect x="' + x + '" y="566" width="24" height="26"/>'; return t; })() +
+      '<rect x="300" y="430" width="110" height="200"/><path d="M290 432 L355 330 L420 432Z"/><rect x="720" y="360" width="170" height="260"/><path d="M706 362 L805 230 L904 362Z"/><rect x="1190" y="450" width="110" height="180"/><path d="M1180 452 L1245 356 L1310 452Z"/></g>' +
+      '<g opacity=".7"><path d="M352 340 v-40 M802 240 v-50 M1242 366 v-40" stroke="#221a28" stroke-width="4"/><path d="M354 300 h40 v54 l-20 -12 l-20 12Z" fill="#c0423c"/><path d="M804 190 h50 v70 l-25 -15 l-25 15Z" fill="#e9b949"/><path d="M1244 326 h40 v54 l-20 -12 l-20 12Z" fill="#c0423c"/></g>' +
+      '<g fill="#ffcf8a" opacity=".7"><rect x="790" y="450" width="12" height="18"/><rect x="346" y="500" width="9" height="14"/><rect x="1240" y="520" width="9" height="14"/><rect x="560" y="680" width="9" height="13"/><rect x="1040" y="700" width="9" height="13"/></g>'],
+    bethma: ['linear-gradient(180deg, #20141a 0%, #573826 44%, #b07a44 68%, #2e1c10 100%)',
+      glow(1150, 470, 110, '#ffd08a', .4) +
+      '<g fill="#7a5232" opacity=".6"><path d="M120 620 L180 470 L420 470 L470 620Z"/><path d="M1240 610 L1290 500 L1470 500 L1520 610Z"/></g>' +
+      dunes(640, 80, 13, '#9a6a3a', .7) +
+      '<ellipse cx="800" cy="700" rx="400" ry="38" fill="#6fb7c4" opacity=".38"/><path d="M520 702 h560 M600 712 h400" stroke="#d8f4ff" stroke-width="3" opacity=".25"/>' +
+      dunes(760, 70, 17, '#5a3a1e', .95)],
+    altera: ['linear-gradient(180deg, #0f141e 0%, #243045 48%, #3a4858 70%, #0b0f15 100%)',
+      glow(820, 420, 130, '#5fd4ff', .14) +
+      '<g opacity=".8"><path d="M600 170 L1040 170 L960 250 L860 380 L800 420 L740 330 L640 240Z" fill="#2a3446"/><path d="M600 170 L1040 170 L1030 158 L612 158Z" fill="#355a48"/>' + pines(160, 10, 21, 50, '#2f5a46', 1).replace('<path', '<path transform="translate(600 0) scale(.27 1)"') + '<path d="M820 400 L822 560" stroke="#9fe7ff" stroke-width="5" opacity=".45"/></g>' +
+      '<g fill="none" stroke="#3e4c62" opacity=".9"><circle cx="270" cy="700" r="110" stroke-width="30" stroke-dasharray="16 12"/><circle cx="270" cy="700" r="56" stroke-width="10"/><circle cx="430" cy="600" r="70" stroke-width="22" stroke-dasharray="12 10"/><circle cx="1330" cy="680" r="120" stroke-width="30" stroke-dasharray="16 12"/></g>' +
+      '<g fill="#1a2230"><rect x="520" y="620" width="260" height="300"/><rect x="560" y="520" width="34" height="110"/><rect x="660" y="480" width="26" height="150"/><rect x="900" y="600" width="320" height="320"/><rect x="1000" y="500" width="40" height="110"/><rect x="0" y="780" width="1600" height="140"/></g>' +
+      '<g stroke="#5fd4ff" stroke-width="3" opacity=".45"><path d="M520 680 H780 M900 660 H1220 M0 790 H1600"/></g>'],
+    feita: ['linear-gradient(180deg, #1b1a26 0%, #474234 46%, #8c7a58 68%, #18150f 100%)',
+      shafts([520, 700, 880, 1040], .07) + glow(800, 420, 170, '#fff0c4', .22) +
+      '<g fill="#e8dcb8" opacity=".2"><rect x="600" y="470" width="400" height="440"/><path d="M640 472 L800 220 L960 472Z"/><rect x="440" y="560" width="140" height="350"/><path d="M430 562 L510 440 L590 562Z"/><rect x="1020" y="560" width="140" height="350"/><path d="M1010 562 L1090 440 L1170 562Z"/></g>' +
+      '<g fill="#fff" opacity=".16">' + [630, 690, 870, 930].map(function (x) { return '<rect x="' + x + '" y="600" width="18" height="300"/>'; }).join('') + '</g>' +
+      '<path d="M740 900 V650 A60 60 0 0 1 860 650 V900Z" fill="#ffe2a0" opacity=".38"/><path d="M800 210 v-50 M780 180 h40" stroke="#ffe2a0" stroke-width="6" opacity=".55"/>' +
+      ridge(800, 20, 8, 29, '#141109', .9)],
+    velder: ['linear-gradient(180deg, #19132e 0%, #3c2442 38%, #8a4a4a 60%, #d0844e 72%, #150e16 100%)',
+      glow(800, 640, 220, '#ffb070', .22) + skyline(560, 6, 31, 60, 260, '#4c3046', .6, .6) +
+      '<g fill="#5a3a50" opacity=".6"><circle cx="800" cy="420" r="90"/><rect x="700" y="420" width="200" height="200"/><path d="M800 300 v-40" stroke="#5a3a50" stroke-width="8"/></g>' +
+      '<g fill="#1a1120"><rect x="0" y="680" width="1600" height="240"/>' + (function () { var t = ''; for (var x = 0; x < 1600; x += 46) t += '<rect x="' + x + '" y="656" width="26" height="26"/>'; return t; })() +
+      '<rect x="640" y="560" width="90" height="360"/><rect x="870" y="560" width="90" height="360"/><path d="M630 562 L685 470 L740 562Z M860 562 L915 470 L970 562Z"/></g>' +
+      '<path d="M730 900 V760 A70 70 0 0 1 870 760 V900Z" fill="#ffb070" opacity=".28"/>'],
+    hamel: ['linear-gradient(180deg, #091626 0%, #15345a 44%, #2b5f88 64%, #07111c 100%)',
+      glow(820, 330, 160, '#8fd0ff', .14) +
+      '<g fill="#1b3e60" opacity=".9">' + [[160, 120, 300], [330, 150, 360], [560, 110, 280], [760, 180, 420], [1000, 130, 320], [1190, 150, 360], [1400, 120, 300]].map(function (b) { return '<rect x="' + b[0] + '" y="' + (900 - b[2]) + '" width="' + b[1] + '" height="' + b[2] + '"/>'; }).join('') + '</g>' +
+      '<g fill="#3d86c4" opacity=".75">' + [[220, 600, 60], [405, 540, 75], [615, 620, 55], [850, 480, 90], [1065, 580, 65], [1265, 540, 75], [1460, 600, 60]].map(function (d) { return '<path d="M' + (d[0] - d[2]) + ' ' + d[1] + ' A' + d[2] + ' ' + d[2] + ' 0 0 1 ' + (d[0] + d[2]) + ' ' + d[1] + 'Z"/>'; }).join('') + '</g>' +
+      '<rect x="0" y="700" width="1600" height="220" fill="#1e5a85" opacity=".55"/>' +
+      '<g fill="none" stroke="#0f2a44" stroke-width="20"><path d="M80 760 Q300 640 520 760 M640 760 Q860 640 1080 760 M1180 760 Q1380 650 1580 760"/></g>' +
+      '<g stroke="#8fd0ff" stroke-width="3" opacity=".3"><path d="M120 800 h180 M420 830 h220 M760 810 h160 M1040 840 h240 M1330 805 h150"/></g>'],
+    sander: ['linear-gradient(180deg, #1c1113 0%, #552820 38%, #b05a32 60%, #e09a58 72%, #26140c 100%)',
+      '<g fill="none" stroke="#fff" stroke-width="3" opacity=".13" stroke-linecap="round"><path d="M80 260 C400 220 700 300 1000 250 M300 360 C600 320 900 400 1300 340 M700 160 C1000 130 1300 190 1560 150"/></g>' +
+      '<g fill="#2a1610" opacity=".72"><path d="M300 230 Q420 290 540 230Z"/><path d="M418 232 V120" stroke="#2a1610" stroke-width="5"/><path d="M422 124 L500 210 L422 210Z M414 140 L350 210 L414 210Z"/>' +
+      '<g transform="translate(1120 300) scale(.62)"><path d="M0 0 Q120 60 240 0Z"/><path d="M118 2 V-110" stroke="#2a1610" stroke-width="7"/><path d="M122 -106 L200 -20 L122 -20Z M114 -90 L50 -20 L114 -20Z"/></g></g>' +
+      dunes(660, 90, 41, '#7a4022', .75) + '<g fill="#3a1e10" opacity=".9"><rect x="380" y="560" width="30" height="140"/><rect x="450" y="590" width="30" height="110"/><rect x="370" y="548" width="120" height="16"/></g>' + dunes(770, 70, 43, '#45230f', .97)],
+    lanox: ['linear-gradient(180deg, #05041a 0%, #141138 46%, #281c5a 70%, #06051a 100%)',
+      glow(800, 380, 200, '#7b5cff', .2) + '<circle cx="800" cy="380" r="230" fill="none" stroke="#9a7dff" stroke-width="10" opacity=".35"/><circle cx="800" cy="380" r="200" fill="none" stroke="#5fd4ff" stroke-width="2" opacity=".35"/>' +
+      skyline(640, 8, 51, 80, 330, '#100d2c', .95, 0, '#9a7dff') + skyline(760, 4, 53, 40, 180, '#0a0820', 1, 0, '#5fd4ff') +
+      '<path d="M0 640 H1600" stroke="#5fd4ff" stroke-width="2" opacity=".35"/>'],
+    atlas: ['linear-gradient(180deg, #08122c 0%, #1b3568 44%, #4f6ea8 66%, #a8b8d8 82%, #2a3650 100%)',
+      glow(1150, 240, 120, '#cfe6ff', .2) +
+      '<g fill="#14224a" opacity=".92">' + [[300, 46, 520], [420, 30, 420], [680, 60, 620], [800, 36, 500], [1040, 52, 580], [1260, 34, 460]].map(function (t) { return '<rect x="' + t[0] + '" y="' + (800 - t[2]) + '" width="' + t[1] + '" height="' + t[2] + '" rx="' + (t[1] / 2) + '"/><path d="M' + (t[0] + t[1] / 2) + ' ' + (800 - t[2]) + ' v-70" stroke="#14224a" stroke-width="4"/>'; }).join('') + '</g>' +
+      '<g stroke="#9fd4ff" stroke-width="3" opacity=".5"><path d="M323 320 v420 M710 220 v500 M1066 260 v460"/></g>' +
+      '<g fill="#e6eeff" opacity=".32" filter="url(#tg-big)"><ellipse cx="300" cy="780" rx="420" ry="70"/><ellipse cx="900" cy="800" rx="520" ry="80"/><ellipse cx="1450" cy="770" rx="360" ry="70"/></g>'],
+    elysion: ['linear-gradient(180deg, #1c1a3e 0%, #534690 40%, #b496d0 60%, #f4d8aa 76%, #2e2238 100%)',
+      shafts([380, 620, 900, 1160], .06) + glow(800, 330, 250, '#fff6dc', .3) + '<circle cx="800" cy="330" r="270" fill="none" stroke="#ffe6a8" stroke-width="4" opacity=".4"/>' +
+      '<g fill="#fff4dc" opacity=".3">' + [[560, 26, 360], [650, 34, 460], [770, 44, 560], [880, 34, 470], [980, 26, 380], [1090, 22, 300], [470, 20, 280]].map(function (t) { return '<rect x="' + t[0] + '" y="' + (780 - t[2]) + '" width="' + t[1] + '" height="' + t[2] + '"/><circle cx="' + (t[0] + t[1] / 2) + '" cy="' + (780 - t[2] - 16) + '" r="' + (t[1] * .55) + '"/>'; }).join('') + '</g>' +
+      '<g fill="#fff8ea" opacity=".24"><ellipse cx="800" cy="790" rx="460" ry="34"/><ellipse cx="300" cy="560" rx="120" ry="14"/><ellipse cx="1320" cy="520" rx="140" ry="16"/></g>']
+  };
+  return function (id) {
+    var a = A[id];
+    return { sky: a[0], svg: '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"><defs><filter id="tg-big" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter><filter id="tg-soft"><feGaussianBlur stdDeviation="2.4"/></filter></defs><g filter="url(#tg-soft)" opacity=".82">' + a[1] + '</g></svg>' };
+  };
+})();
+/* only the towns this page actually visits */
+var TWI = {}, TW = TOWNS.filter(function (t) { return t.id === 'ruben' || tracks.some(function (T) { return t.gs.indexOf(T.g) >= 0; }); });
+var townsEl = $('towns'), rtL = $('rt-l'), rtSc = $('rt-sc'), rtName = $('rt-name'), rtStep = $('rt-step'), rtFill = $('rt-fill'), rtMe = $('rt-me'), rtPath = rtFill.parentNode;
+/* Ken Burns per town: from x, y, scale to x, y, scale, seconds */
+var KB = [[-1.5, 1, 1.04, 1.5, -1, 1.1, 38], [1.8, 0, 1.1, -1.2, -1, 1.04, 42], [0, 1.4, 1.03, 0, -1.4, 1.1, 36], [1.4, -1, 1.04, -1.6, 1, 1.1, 44], [0, -1, 1.1, 0, 1.2, 1.03, 40], [-1.8, -.6, 1.08, 1.4, .8, 1.03, 46], [1.2, 1, 1.03, -1.2, -1, 1.1, 34], [-1.4, 0, 1.1, 1.6, -.8, 1.04, 40], [0, 1, 1.04, .8, -1.2, 1.11, 38], [1.6, -.8, 1.1, -1.4, .6, 1.04, 42], [0, -1.2, 1.03, 0, 1, 1.09, 48]];
+var SKULL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 L6.5 3.5 L9.5 7 L12 2.5 L14.5 7 L17.5 3.5 L20 9Z" fill="currentColor"/><path d="M12 9.5 C7.6 9.5 5.5 12.2 5.5 15.2 C5.5 17.2 6.6 18.3 7.8 18.9 V21.5 H16.2 V18.9 C17.4 18.3 18.5 17.2 18.5 15.2 C18.5 12.2 16.4 9.5 12 9.5Z" fill="currentColor"/><circle cx="9.4" cy="15" r="1.7" fill="#0b0d18"/><circle cx="14.6" cy="15" r="1.7" fill="#0b0d18"/><path d="M10 21.5 V19.6 M12 21.5 V19.6 M14 21.5 V19.6" stroke="#0b0d18" stroke-width="1"/></svg>';
+routeEl.style.setProperty('--nn', TW.length);
+TW.forEach(function (t, i) {
+  TWI[t.id] = t; t.i = i; t.start = 0; t.tried = false;
+  var P = PAINT(t.id), d = el('div', 'town'); d.style.setProperty('--sky', P.sky);
+  d.innerHTML = '<div class="t-in"><div class="t-art">' + P.svg + '</div><div class="t-img"></div></div>';
+  var K = KB[i % KB.length]; d.style.cssText += ';--kx0:' + K[0] + '%;--ky0:' + K[1] + '%;--ks0:' + K[2] + ';--kx1:' + K[3] + '%;--ky1:' + K[4] + '%;--ks1:' + K[5] + ';--kd:' + K[6] + 's';
+  townsEl.appendChild(d); t.el = d; t.o = -1; t.ty = 1e9;
+  var li = el('li'), b = el('button', 'rt-n' + (t.boss ? ' boss' : '')); b.type = 'button';
+  b.setAttribute('aria-label', 'Travel to ' + t.n + (t.boss ? ', the boss' : '') + ' (' + (i + 1) + ' of ' + TW.length + ')');
+  b.innerHTML = (t.boss ? SKULL : '<i class="rt-d" aria-hidden="true"></i>') + '<span>' + t.n + '</span>';
+  b.addEventListener('click', function () { jumpTo(i); });
+  li.appendChild(b); rtL.appendChild(li); t.btn = b;
+});
+/* a real picture replaces the painted town once it has loaded; only the town in view and the next one are asked for */
+function townImg(i) {
+  var t = TW[i]; if (!t || t.tried) return; t.tried = true;
+  var im = new Image(), src = 'p/town-' + t.id + '.webp';
+  var show = function () { t.el.querySelector('.t-img').style.backgroundImage = 'url("' + src + '")'; t.el.classList.add('img'); };
+  im.onload = function () { if (im.decode) im.decode().then(show, show); else show(); };
+  im.src = src;
+}
+var vhT = innerHeight, docEnd = 1, pathW = 0, bf = -1, mk = -1, curT = -1, mkW = -1, fillW = -1, onMap = null;
+function townsMeasure() {
+  var sy = scrollY; vhT = innerHeight;
+  TW.forEach(function (t) { t.start = t.i ? null : 0; });
+  tracks.forEach(function (T) {
+    for (var i = 1; i < TW.length; i++) if (TW[i].gs.indexOf(T.g) >= 0) { var top = Math.round(T.el.getBoundingClientRect().top + sy); if (TW[i].start == null || top < TW[i].start) TW[i].start = top; }
+  });
+  for (var i = 1; i < TW.length; i++) if (TW[i].start == null || TW[i].start < TW[i - 1].start) TW[i].start = TW[i - 1].start;
+  docEnd = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  pathW = rtPath.offsetWidth;
+}
+/* the backdrop: a blend between the two towns either side of the middle of the screen. The route: where the visitor is */
+function townsFrame(sY, dt) {
+  var N = TW.length, c = sY + vhT * 0.5, f = 0, ri = 0;
+  for (var i = 1; i < N; i++) { f += smooth(clamp((c - (TW[i].start - vhT * 0.4)) / (vhT * 0.9))); if (sY >= TW[i].start - 1) ri = i; }
+  var nx = ri < N - 1 ? TW[ri + 1].start : docEnd, rp = ri + (nx > TW[ri].start ? clamp((sY - TW[ri].start) / (nx - TW[ri].start)) : 0);
+  /* a long jump does not flash every town on the way: it comes in from the one before */
+  if (bf < 0 || calm) bf = f; else { if (Math.abs(f - bf) > 1.2) bf = f - Math.sign(f - bf); bf = damp(bf, f, 9, dt); if (Math.abs(bf - f) < 0.0005) bf = f; }
+  mk = mk < 0 || calm ? rp : damp(mk, rp, 10, dt); if (Math.abs(mk - rp) < 0.0005) mk = rp;
+  for (var k = 0; k < N; k++) {
+    var t = TW[k], o = clamp(1 - Math.abs(bf - k));
+    if (Math.abs(o - t.o) > 0.003 || (o === 0) !== (t.o === 0)) { if ((o > 0) !== (t.o > 0)) t.el.classList.toggle('vis', o > 0); t.o = o; t.el.style.opacity = o.toFixed(3); }
+    if (o > 0) { var ty = (k - rp) * 34; if (Math.abs(ty - t.ty) > 0.25) { t.ty = ty; t.el.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0)'; } }
+  }
+  var cur = Math.round(bf);
+  if (cur !== curT) {
+    curT = cur; townImg(cur); townImg(cur + 1);
+  }
+  /* near the next town its picture is fetched and decoded ahead, so it never pops in */
+  if (ri + 1 < N && c > TW[ri + 1].start - vhT * 2.5) townImg(ri + 1);
+  if (ri !== routeCur) { var was = routeCur; setRoute(ri); if (was >= 0 && !jumpOn) announce(ri); }
+  var fw = N > 1 ? mk / (N - 1) : 0;
+  if (Math.abs(fw - fillW) > 0.0004) { fillW = fw; rtFill.style.transform = 'scaleX(' + fw.toFixed(4) + ')'; rtMe.style.transform = 'translate3d(' + (fw * pathW).toFixed(1) + 'px,0,0)'; }
+  var om = !calm && sY > vhT * 0.55;
+  if (om !== onMap) { onMap = om; document.body.classList.toggle('onmap', om); }
+}
+var routeCur = -1, warpEl = $('warp'), tcard = $('tcard'), tcardN = $('tcard-n'), annT = {}, annLast = -1;
+/* the town card and the teleport glow, once per pass: turning round at a border does not replay them */
+function announce(ri) {
+  if (calm) return;
+  var now = performance.now();
+  if (ri === annLast || now - (annT[ri] || -1e9) < 7000) return;
+  annLast = ri; annT[ri] = now;
+  tcardN.textContent = TW[ri].n;
+  warpEl.classList.remove('go'); tcard.classList.remove('go'); void warpEl.offsetWidth; warpEl.classList.add('go'); tcard.classList.add('go');
+}
+function setRoute(ri) {
+  routeCur = ri;
+  TW.forEach(function (t, k) { t.btn.classList.toggle('done', k < ri); if (k === ri) t.btn.setAttribute('aria-current', 'location'); else t.btn.removeAttribute('aria-current'); });
+  rtName.textContent = TW[ri].n; rtStep.textContent = (ri + 1) + ' / ' + TW.length;
+  /* on a phone the strip scrolls: keep the current town in the middle of it */
+  if (rtSc.scrollWidth > rtSc.clientWidth + 2) { var b = TW[ri].btn.parentNode, x = b.offsetLeft + b.offsetWidth / 2 - rtSc.clientWidth / 2; rtSc.scrollTo({ left: Math.max(0, x), behavior: calm || !onMap ? 'auto' : 'smooth' }); }
+}
+/* a tap on a town travels there. The trip passes no soft stops, plays no cut-ins on the way and no Dungeon Start banner:
+   a long trip jumps to just short of the town and glides the last stretch */
+var jumpOn = null;
+function jumpTo(i) {
+  elsHaptic('tick', true);
+  townsMeasure();
+  var target = Math.min(TW[i].start, docEnd), y0 = scrollY, d = target - y0, near = vhT * 1.1;
+  setHold(null); jumpOn = { y: target, t0: performance.now(), lastY: y0, restT: 0 };
+  if (target > 24 && !startDone) startDone = true;
+  if (Math.abs(d) > near * 1.5) { window.scrollTo({ top: target - Math.sign(d) * near, behavior: 'instant' }); }
+  requestAnimationFrame(function () { if (jumpOn) window.scrollTo({ top: target, behavior: calm ? 'instant' : 'smooth' }); });
+}
+function jumpEnd() {
+  if (!jumpOn) return;
+  var y = scrollY; jumpOn = null; lastSY = y; holding = null;
+  townsFrame(y, 0.016); announce(routeCur);
+  SNAPS.forEach(function (sn) { if (sn.y <= y + 2) retire(sn); });
+}
+function jumpStep(now) {
+  if (!jumpOn) return;
+  var J = jumpOn, y = scrollY;
+  if (Math.abs(y - J.y) < 2 && now - J.t0 > 60) { jumpEnd(); return; }
+  if (Math.abs(y - J.lastY) < 0.5) { if (!J.restT) J.restT = now; if (now - J.restT > 260 && now - J.t0 > 400) { jumpEnd(); return; } } else J.restT = 0;
+  J.lastY = y;
+  if (now - J.t0 > 3000) jumpEnd();
+}
+/* the visitor taking over ends the trip */
+['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function (e) { if (jumpOn && !(ev === 'keydown' && routeEl.contains(e.target))) jumpEnd(); }, { passive: true }); });
+addEventListener('resize', function () { pathW = rtPath.offsetWidth; fillW = -1; }, { passive: true });
+if (calm) {
+  var tq = false;
+  var tRun = function () { tq = false; townsFrame(scrollY, 0.016); };
+  addEventListener('scroll', function () { if (!tq) { tq = true; requestAnimationFrame(tRun); } }, { passive: true });
+  addEventListener('load', function () { townsMeasure(); tRun(); });
+  addEventListener('resize', function () { townsMeasure(); tRun(); }, { passive: true });
+  townsMeasure(); tRun();
+}
+
 /* ===================================================== the frame ===================================================== */
-var lastT = 0, music = $('music-btn'), lastB = -1, lastStage = '', lastNode = -2, dbg = null, mapF = [];
+var lastT = 0, music = $('music-btn'), lastB = -1, lastStage = '', dbg = null;
 if (DEBUG) { dbg = el('div'); dbg.id = 'dbg'; document.body.appendChild(dbg); }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -1336,7 +1638,7 @@ function frame(now) {
     if (y > vh * 0.98) { T.cutDone = false; T.cutAt = 0; }
     if (!vis) { T.p = -1; T.fxA = 0; continue; }
     T.p = T.p < 0 ? raw : damp(T.p, raw, 12, dt); if (Math.abs(T.p - raw) < 0.00005) T.p = raw;
-    if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); elsHaptic('land'); if (T.fx) castSkill(T); }
+    if (T.cut && !T.cutDone && !jumpOn && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); elsHaptic('land'); if (T.fx) castSkill(T); }
     if (T.type === 'photo') photoFrame(T, T.p, now); else if (T.type === 'boss') bossFrame(T, T.p, now); else awakenFrame(T, T.p, now);
     var cover = Math.min(vh, y + T.h) - Math.max(0, y);
     if (cover > best) { best = cover; active = T; }
@@ -1349,18 +1651,9 @@ function frame(now) {
   document.body.classList.toggle('indg', inDg && !calm);
   var stg = active && best > vh * 0.5 ? active.stage : (sY >= clearSec.offsetTop - vh * 0.5 ? 'Dungeon Clear' : '');
   if (stg !== lastStage) { lastStage = stg; stgEl.textContent = stg; stgEl.classList.toggle('on', !!stg); }
-  var node = active && best > vh * 0.5 ? GI[active.g] : (sY >= clearSec.offsetTop - vh * 0.5 ? mapNodes.length : -1);
-  if (node !== lastNode) {
-    lastNode = node;
-    mapNodes.forEach(function (n, k) { n.classList.toggle('done', k < node); n.classList.toggle('cur', k === node); });
-    mapL.textContent = node >= mapNodes.length ? 'Clear' : node < 0 ? window.__GROUPS[0].short : window.__GROUPS[node].short;
-  }
-  for (var m = 0; m < mapLines.length; m++) {
-    var gs = GSPAN[m], f = gs ? clamp((sY - gs[0]) / (gs[1] - gs[0] || 1)) : 0;
-    if (Math.abs(f - (mapF[m] == null ? -1 : mapF[m])) > 0.004) { mapF[m] = f; mapLines[m].style.setProperty('--f', f.toFixed(3)); }
-  }
+  townsFrame(sY, dt); jumpStep(now);
   var bv = B.on * B.e;
-  if (Math.abs(bv - lastB) > 0.02) { lastB = bv; music.style.setProperty('--b', bv.toFixed(2)); mapEl.style.setProperty('--b', bv.toFixed(2)); }
+  if (Math.abs(bv - lastB) > 0.02) { lastB = bv; music.style.setProperty('--b', bv.toFixed(2)); routeEl.style.setProperty('--b', bv.toFixed(2)); }
   if (sY < vh) clsStep(B.on > 0.5 ? Math.floor(B.beat / 2) % 5 : Math.floor(now / 1000) % 5);
   if (DEBUG && (now | 0) % 5 === 0) dbg.textContent = 'scroll ' + sY.toFixed(0) + '\nactive ' + (active ? active.k + ' p ' + active.p.toFixed(3) : '-') + '\nbeat ' + B.beat.toFixed(2) + ' e ' + B.e.toFixed(2) + ' on ' + B.on.toFixed(2) + '\nhold ' + (holding ? holding.y : '-') + '\ncombo ' + combo + ' max ' + maxCombo;
 }
@@ -1375,7 +1668,7 @@ if (!calm) {
   /* calm: the beat still lights the crystal while the music plays, nothing else moves */
   (function calmTick(now) { requestAnimationFrame(calmTick); var dt = clamp((now - (lastT || now - 16)) / 1000, 0.001, 0.05); lastT = now; var B = BEAT.update(now, dt); var bv = B.on * B.e * 0.5; if (Math.abs(bv - lastB) > 0.02) { lastB = bv; music.style.setProperty('--b', bv.toFixed(2)); } })(0);
 }
-if (DEBUG) window.__els = { tracks: tracks, BEAT: BEAT, measure: measure, start: dungeonStart, get combo() { return combo; }, get maxCombo() { return maxCombo; }, get holding() { return holding ? holding.y : null; }, snaps: function () { return SNAPS.map(function (s) { return [s.y, s.seen]; }); } };
+if (DEBUG) window.__els = { jump: jumpTo, towns: function () { return TW.map(function (t) { return [t.id, t.start, +t.o.toFixed(2)]; }); }, get jumping() { return !!jumpOn; }, tracks: tracks, BEAT: BEAT, measure: measure, start: dungeonStart, get combo() { return combo; }, get maxCombo() { return maxCombo; }, get holding() { return holding ? holding.y : null; }, snaps: function () { return SNAPS.map(function (s) { return [s.y, s.seen]; }); } };
 })();
 
 /* ===================================================== MUSIC (as on the rave: first-tap sound, muted preview, pause off the tab) =====================================================
