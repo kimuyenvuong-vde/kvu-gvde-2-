@@ -804,7 +804,7 @@ var haptic = (function () {
   return function (kind, inTap) {
     if (still || document.hidden) return; var ua = navigator.userActivation; if (ua && !ua.hasBeenActive) return;
     var now = performance.now(); if (now - last < 70) return; last = now;
-    try { if (navigator.vibrate) navigator.vibrate(P[kind] || 10); else if (inTap) iosTick(); } catch (_) {}
+    try { if (navigator.vibrate) navigator.vibrate(Array.isArray(kind) ? kind : (P[kind] || 10)); else if (inTap) iosTick(); } catch (_) {}
   };
 })();
 window.elsHaptic = haptic;
@@ -1161,8 +1161,40 @@ function castSkill(T) {
     var FX = window.SkillFX; if (!FX || !FX.play) { T.fxDone = true; return; }
     var host = T.cut, r = host.getBoundingClientRect(), art = host.querySelector('.cut-art'), ar = art ? art.getBoundingClientRect() : r;
     var done = function () { if (T.cutAt === at) T.fxDone = true; };
+    skillHaptic(T.fx, host);
     try { FX.play(T.fx, { host: host, rect: r, origin: { x: ar.left + ar.width * 0.6, y: ar.top + ar.height * 0.45 }, dir: 1, reduced: calm, color: T.col }).then(done, done); } catch (e) { done(); }
   }, 520);
+}
+
+/* ---------- skill haptics: each skill has its own buzz, fired on the frame its impact shakes the cut-in (so it stays in sync
+   on slow phones too). Skills without a shake (barrage, claws) play a timed pattern from the cast. Patterns: [wait, buzz, gap, buzz, ...] ms ---------- */
+var SKILL_HAP = {
+  sonic: [0, 30, 70, 30],                                     /* Sonic Blade: two crescent hits */
+  shockwave: [0, 40, 30, 12, 30, 12, 30, 12],                 /* Shockwave: slam, then the wave rolling along the ground */
+  berserker: [0, 70, 40, 30],                                 /* Berserker Blade: the giant blade lands */
+  luna: [0, 55, 50, 20],                                      /* Luna Blade: the sword impales the ground */
+  phoenix: [0, 45, 40, 15, 40, 15],                           /* Phoenix Talon: dive and burst */
+  splash: [0, 80, 40, 25, 40, 15],                            /* Splash Explosion: the rune detonates */
+  field: [0, 35, 120, 8, 80, 8, 80, 8, 80, 8],                /* Tactical Field: device lands, pillars rise */
+  wrath: [0, 8, 60, 8, 60, 8, 60, 8, 60, 8, 120, 60],         /* Heaven's Wrath: light rain, then the bloom */
+  eun: [0, 12, 30, 16, 30, 22, 30, 30]                        /* Eun: a swelling fox-fire pulse */
+};
+var SKILL_TIMED = {
+  shelling: [300, 12, 160, 12, 160, 12, 160, 12, 160, 12, 160, 12, 200, 60],   /* Siege Shelling: six shots and the big seventh */
+  tiger: [250, 12, 110, 12, 110, 12, 180, 20, 40, 20, 40, 20, 40, 40]          /* Fierce Tiger: three thrusts, then the claw rake */
+};
+function skillHaptic(name, host) {
+  if (SKILL_TIMED[name]) { elsHaptic(SKILL_TIMED[name]); return; }
+  var pat = SKILL_HAP[name]; if (!pat || !window.MutationObserver) return;
+  var fired = false, t0 = performance.now(), mo = null, fb = 0;
+  var fire = function () { if (fired) return; fired = true; clearTimeout(fb); if (mo) mo.disconnect(); elsHaptic(pat); };
+  mo = new MutationObserver(function () {
+    if (performance.now() - t0 < 120) return;   /* ignore the cut-in's own setup */
+    var s = host.style; if ((s.transform && s.transform !== 'none') || (s.translate && s.translate !== 'none')) fire();
+  });
+  mo.observe(host, { attributes: true, attributeFilter: ['style'] });
+  fb = setTimeout(fire, 1300);                  /* no shake seen (reduced effects): buzz anyway at about impact time */
+  setTimeout(function () { if (mo) mo.disconnect(); }, 2600);
 }
 
 /* ---------- dungeon start: once per visit, on the first scroll down from the title ---------- */
@@ -1304,7 +1336,7 @@ function frame(now) {
     if (y > vh * 0.98) { T.cutDone = false; T.cutAt = 0; }
     if (!vis) { T.p = -1; T.fxA = 0; continue; }
     T.p = T.p < 0 ? raw : damp(T.p, raw, 12, dt); if (Math.abs(T.p - raw) < 0.00005) T.p = raw;
-    if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); elsHaptic('land'); if (T.fx) { castSkill(T); setTimeout(function () { elsHaptic('thump'); }, 900); } }
+    if (T.cut && !T.cutDone && raw > 0.004 && raw < 0.3 && raw >= T.prevRaw) { T.cutDone = true; T.cutAt = now; T.cut.classList.remove('go'); void T.cut.offsetWidth; T.cut.classList.add('go'); elsHaptic('land'); if (T.fx) castSkill(T); }
     if (T.type === 'photo') photoFrame(T, T.p, now); else if (T.type === 'boss') bossFrame(T, T.p, now); else awakenFrame(T, T.p, now);
     var cover = Math.min(vh, y + T.h) - Math.max(0, y);
     if (cover > best) { best = cover; active = T; }
