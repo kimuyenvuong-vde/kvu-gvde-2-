@@ -430,20 +430,20 @@
       <a class="back-link" href="../map/index.html">Map</a>
       <a class="back-link" href="../timeline/index.html">Timeline</a>
     </div>
-    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle light / dark">☀</button>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Light or dark mode">☀</button>
   </nav>
 
   <header class="gallery-header">
     <p class="gh-eyebrow">✦ &nbsp; Japan &amp; Vietnam &nbsp; ✦</p>
-    <h1 class="gh-title">Our Honeymoon</h1>
-    <p class="gh-sub">8 – 26 September</p>
+    <h1 class="gh-title">Our honeymoon</h1>
+    <p class="gh-sub">8 to 26 September</p>
     <p class="gh-stats">1,899 photos &nbsp;·&nbsp; 138 videos &nbsp;·&nbsp; 18 days &nbsp;·&nbsp; 2 countries</p>
   </header>
 
   <div class="controls">
     <div class="filter-dropdown" id="filter-dropdown">
       <button class="filter-trigger" id="filter-trigger" onclick="toggleFilterPanel()">
-        <span id="filter-trigger-label">All Tags</span> <span class="caret">▾</span>
+        <span id="filter-trigger-label">All tags</span> <span class="caret">▾</span>
       </button>
       <div class="filter-panel" id="filter-panel"></div>
     </div>
@@ -523,7 +523,7 @@
         opt.classList.toggle('checked', activeTags.has(opt.dataset.tag));
       });
       const label = document.getElementById('filter-trigger-label');
-      label.textContent = activeTags.size === 0 ? 'All Tags' :
+      label.textContent = activeTags.size === 0 ? 'All tags' :
         activeTags.size === 1 ? [...activeTags][0] : `${activeTags.size} tags selected`;
     }
     function toggleFilterPanel() {

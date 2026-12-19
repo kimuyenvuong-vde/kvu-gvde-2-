@@ -199,7 +199,7 @@ body.calm .tap { animation: none; }
   <div class="right">
     <span class="now" id="now-playing"></span>
     <span class="sound-hint" aria-hidden="true">Tap for sound</span>
-    <span class="music-wrap"><i class="music-pulse" id="music-pulse" aria-hidden="true"></i><button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button></span>
+    <span class="music-wrap"><i class="music-pulse" id="music-pulse" aria-hidden="true"></i><button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Music on or off">♪</button></span>
   </div>
 </nav>
 
@@ -214,7 +214,7 @@ body.calm .tap { animation: none; }
       <div class="hero-copy" id="hero-copy">
         <p class="kick">The afterparty</p>
         <h1 id="title" aria-label="You found it">You found it</h1>
-        <p class="sub">For the ones who were there from the first dance until the lights came on.</p>
+        <p class="sub">For everyone who stayed until the lights came on.</p>
         <p class="tap">Tap anywhere for sound</p>
         <p class="hint" id="hint">Turn it up and scroll<i></i></p>
       </div>
@@ -596,7 +596,7 @@ var RIDE = (function () {
   /* the owner's own words for the video, from CAPTIONS.video, replace the default line */
   var vc = CAPTIONS.video || {}, line = el('p', 'ride-line'), lb = document.createElement('b');
   lb.textContent = vc.title || (vc.text ? '' : 'After the lights'); if (lb.textContent) line.appendChild(lb);
-  line.appendChild(document.createTextNode(vc.text || (vc.title ? '' : 'And then, the ride home.')));
+  line.appendChild(document.createTextNode(vc.text || (vc.title ? '' : 'Then the ride home.')));
   stage.appendChild(line);
   sec.appendChild(stage);
   main.appendChild(sec);

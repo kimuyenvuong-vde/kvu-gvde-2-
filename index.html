@@ -922,9 +922,9 @@
       <button class="lang-btn"        onclick="setLang('nl',this)">NL</button>
       <button class="lang-btn"        onclick="setLang('it',this)">IT</button>
       <button class="lang-btn"        onclick="setLang('vi',this)">VI</button>
-      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle light / dark">☀</button>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Light or dark mode">☀</button>
       <span class="now-playing" id="now-playing"></span>
-      <button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button>
+      <button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Music on or off">♪</button>
     </div>
   </nav>
 
@@ -1031,13 +1031,13 @@
 
   <!-- ══ DETAILS ════════════════════════════════ -->
   <div class="wrap">
-    <span class="section-label" data-i18n="details_eyebrow">The Details</span>
-    <h2 class="section-title" data-i18n="details_heading">Mark Your Calendar</h2>
+    <span class="section-label" data-i18n="details_eyebrow">Details</span>
+    <h2 class="section-title" data-i18n="details_heading">Save the date</h2>
     <div class="details-grid">
       <div class="detail-card">
         <div class="detail-lbl" data-i18n="when">When</div>
         <div class="detail-main">29 <span data-i18n="month">august</span> 2026</div>
-        <div class="detail-sub" data-i18n="date_note">Saturday · A day to remember</div>
+        <div class="detail-sub" data-i18n="date_note">Saturday</div>
       </div>
       <div class="detail-card">
         <div class="detail-lbl" data-i18n="where">Where</div>
@@ -1054,7 +1054,7 @@
   <div class="rsvp-bg">
     <div class="wrap">
       <span class="section-label">RSVP</span>
-      <h2 class="section-title" data-i18n="rsvp_heading">Will You Join Us?</h2>
+      <h2 class="section-title" data-i18n="rsvp_heading">Will you join us?</h2>
       <!--
         Connect to Formspree (free) to receive RSVP emails:
         1. Sign up at https://formspree.io
@@ -1105,11 +1105,11 @@
 
   <!-- ══ GRATITUDE ══════════════════════════════ -->
   <div class="wrap">
-    <span class="section-label" data-i18n="gift_eyebrow">From Our Hearts</span>
-    <h2 class="section-title" data-i18n="gift_heading">A Note of Gratitude</h2>
+    <span class="section-label" data-i18n="gift_eyebrow">Gifts</span>
+    <h2 class="section-title" data-i18n="gift_heading">About gifts</h2>
     <div class="gratitude-body" id="gratitude-body"></div>
     <div style="text-align:center;">
-      <span class="iban-pill" data-i18n="iban_note">Gift details (IBAN) will be shared shortly.</span>
+      <span class="iban-pill" data-i18n="iban_note">Gift details available on request.</span>
     </div>
   </div>
 
@@ -1198,34 +1198,34 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       en: {
         lang_label:'Language', nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', hero_eyebrow:'You are invited to the wedding of',
         and_word:'and', date_ord:'th',
-        alert_error:'Something went wrong sending your RSVP. Please check your internet connection and try again, or contact us directly if it keeps failing.',
+        alert_error:'Your RSVP did not go through. Check your connection and try again, or message us directly.',
         month:'august', netherlands:'Netherlands',
         tagline_main:'GET READY TO RAISE\nA GLASS WITH US',
         tagline_sub:'Come hungry, happy, and ready to party!', scroll:'scroll',
-        details_eyebrow:'The Details', details_heading:'Mark Your Calendar',
-        when:'When', where:'Where', date_note:'Saturday · A day to remember<br>Ceremony: 16:30 · Arrival from 16:00',
-        map_link:'View on map →', rsvp_heading:'Will You Join Us?',
+        details_eyebrow:'Details', details_heading:'Save the date',
+        when:'When', where:'Where', date_note:'Saturday<br>Ceremony: 16:30 · Arrival from 16:00',
+        map_link:'View on map →', rsvp_heading:'Will you join us?',
         label_name:'Your Name', ph_name:'Full name',
         label_attending:'Will you be attending?',
         rsvp_yes:"Yes, I'll be there! 🥂", rsvp_no:"Unfortunately I can't make it 😢",
         label_group:'Names in your group', ph_group:'List everyone joining you, one name per line',
         btn_submit:'Send RSVP', rsvp_deadline:'Please respond by 1 June 2026',
         success_h:'Thank you!', success_p:"We've received your RSVP and can't wait to celebrate with you.",
-        gift_eyebrow:'From Our Hearts', gift_heading:'A Note of Gratitude',
-        gift_p1:"Honestly, having you there with us is the only thing we're really looking for. Whether you're coming from down the street or flying across an ocean, the fact that you're making the trip means the world to us.",
-        gift_p2:"If you'd like to give something extra, that's incredibly kind of you, but please know it isn't expected. We're just happy to see your faces on the dance floor!",
+        gift_eyebrow:'Gifts', gift_heading:'About gifts',
+        gift_p1:"Honestly, having you there is all we want. Whether you live down the street or fly in from the other side of the world, we're really happy you're coming.",
+        gift_p2:"If you'd like to give something extra, that's very kind of you, but it isn't expected. We mostly want to see you on the dance floor!",
         iban_note:'Gift details available on request.',
-        contact_eyebrow:'Questions?', contact_heading:'Get in Touch',
+        contact_eyebrow:'Questions?', contact_heading:'Get in touch',
       },
       nl: {
         lang_label:'Taal', nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", hero_eyebrow:'Je bent uitgenodigd voor de bruiloft van',
         and_word:'en', date_ord:'',
-        alert_error:'Er ging iets mis bij het versturen van je RSVP. Controleer je internetverbinding en probeer het opnieuw, of neem rechtstreeks contact met ons op als het blijft mislukken.',
+        alert_error:'Je RSVP is niet verstuurd. Controleer je verbinding en probeer het opnieuw, of stuur ons een berichtje.',
         month:'augustus', netherlands:'Nederland',
         tagline_main:'MAAK JE KLAAR OM\nTE PROOSTEN',
         tagline_sub:'Kom hongerig, vrolijk en klaar om te feesten!', scroll:'scroll',
-        details_eyebrow:'De Details', details_heading:'Zet het in je agenda',
-        when:'Wanneer', where:'Waar', date_note:'Zaterdag · Een dag om nooit te vergeten<br>Ceremonie: 16:30 · Aankomst vanaf 16:00',
+        details_eyebrow:'Details', details_heading:'Zet het in je agenda',
+        when:'Wanneer', where:'Waar', date_note:'Zaterdag<br>Ceremonie: 16:30 · Aankomst vanaf 16:00',
         map_link:'Bekijk op kaart →', rsvp_heading:'Ben je erbij?',
         label_name:'Jouw naam', ph_name:'Volledige naam',
         label_attending:'Kom je?',
@@ -1233,7 +1233,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
         label_group:'Namen in jouw gezelschap', ph_group:'Vermeld iedereen die meekomt, één naam per regel',
         btn_submit:'Verstuur RSVP', rsvp_deadline:'Reageer voor 1 juni 2026',
         success_h:'Bedankt!', success_p:'We hebben je RSVP ontvangen en kunnen niet wachten om samen te vieren!',
-        gift_eyebrow:'Van Harte', gift_heading:'Een Woord van Dankbaarheid',
+        gift_eyebrow:'Cadeaus', gift_heading:'Over cadeaus',
         gift_p1:'Jullie komst is voor ons het allerbelangrijkste. Of je nu vanuit de buurt komt of van de andere kant van de wereld invliegt: dat je de moeite neemt om erbij te zijn, is voor ons echt al het mooiste cadeau.',
         gift_p2:"Een extra geschenk is dan ook nergens voor nodig. We vinden het oprecht al geweldig om jullie straks allemaal op de dansvloer te zien! Wil je toch iets geven, dan waarderen we dat natuurlijk enorm, maar weet dat je aanwezigheid voor ons meer dan genoeg is.",
         iban_note:'Cadeaugegevens op aanvraag beschikbaar.',
@@ -1242,12 +1242,12 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       it: {
         lang_label:'Lingua', nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', hero_eyebrow:'Sei invitato al matrimonio di',
         and_word:'e', date_ord:'',
-        alert_error:"Qualcosa è andato storto nell'invio del tuo RSVP. Controlla la connessione internet e riprova, oppure contattaci direttamente se il problema persiste.",
+        alert_error:"Il tuo RSVP non è stato inviato. Controlla la connessione e riprova, oppure scrivici direttamente.",
         month:'agosto', netherlands:'Paesi Bassi',
         tagline_main:'A CUORE APERTO\nE CON UN CALICE PIENO,',
         tagline_sub:'tra un brindisi e una risata,\nil bello sarà semplicemente stare insieme!', scroll:'scorri',
-        details_eyebrow:'I Dettagli', details_heading:'Segna sul Calendario',
-        when:'Quando', where:'Dove', date_note:'Sabato · Un giorno indimenticabile<br>Cerimonia: 16:30 · Arrivo a partire dalle 16:00',
+        details_eyebrow:'Dettagli', details_heading:'Segna la data',
+        when:'Quando', where:'Dove', date_note:'Sabato<br>Cerimonia: 16:30 · Arrivo a partire dalle 16:00',
         map_link:'Vedi sulla mappa →', rsvp_heading:'Ci sarai?',
         label_name:'Il tuo nome', ph_name:'Nome completo',
         label_attending:'Parteciperai?',
@@ -1255,7 +1255,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
         label_group:'Nomi nel tuo gruppo', ph_group:'Elenca tutti i partecipanti, un nome per riga',
         btn_submit:'Invia RSVP', rsvp_deadline:'Rispondi entro il 1° giugno 2026',
         success_h:'Grazie!', success_p:"Abbiamo ricevuto il tuo RSVP e non vediamo l'ora di festeggiare con te!",
-        gift_eyebrow:'Dal Nostro Cuore', gift_heading:'Un Pensiero di Gratitudine',
+        gift_eyebrow:'Regali', gift_heading:'Sui regali',
         gift_p1:"Sinceramente, la vostra presenza è l'unico regalo che desideriamo davvero. Che veniate da dietro l'angolo o dall'altra parte del mondo, il fatto che siate qui a festeggiare con noi è ciò che conta di più.",
         gift_p2:"Non sentitevi in alcun modo obbligati a farci un regalo: la vostra compagnia è la cosa piú importante. Se poi aveste piacere di dedicarci un pensiero speciale, lo apprezzeremo tantissimo, ma sappiate che non è assolutamente necessario. Non vediamo l'ora di vedervi tutti in pista!",
         iban_note:'Dettagli del regalo disponibili su richiesta.',
@@ -1270,7 +1270,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
         tagline_sub:'Tinh thần phấn khởi và sẵn sàng vui hết mình!', scroll:'cuộn xuống',
         details_eyebrow:'Thông Tin', details_heading:'Lưu Ngày Trọng Đại',
         when:'Thời Gian', where:'Địa Điểm', date_note:'Thứ Bảy · Ngày Trọng Đại<br>Lễ cưới: 16:30 · Vui lòng đến từ 16:00',
-        map_link:'Xem trên bản đồ →', rsvp_heading:'Bạn Sẽ Có Mặt Chứ?',
+        map_link:'Xem trên bản đồ →', rsvp_heading:'Bạn sẽ có mặt chứ?',
         label_name:'Tên của bạn', ph_name:'Họ và tên đầy đủ',
         label_attending:'Bạn có tham dự không?',
         rsvp_yes:'Có, tôi sẽ đến! 🥂', rsvp_no:'Tiếc rằng tôi không thể đến được 😢',
