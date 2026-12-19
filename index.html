@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giamo & Kim Uyên — 29 August 2026</title>
-  <meta property="og:title"       content="Giamo & Kim Uyên — 29 August 2026">
-  <meta property="og:description" content="Get ready to raise a glass with us — Come hungry, happy, and ready to party!">
+  <title>Giamo & Kim Uyên · 29 August 2026</title>
+  <meta property="og:title"       content="Giamo & Kim Uyên · 29 August 2026">
+  <meta property="og:description" content="Get ready to raise a glass with us. Come hungry, happy, and ready to party!">
   <meta name="google" content="notranslate">
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="icon" href="./favicon.ico" sizes="any">
@@ -226,7 +226,7 @@
       padding: 120px 32px 90px;
       position: relative;
       overflow: hidden;
-      /* No solid background — shows through to the fixed hero-bg-wrap */
+      /* No solid background: shows through to the fixed hero-bg-wrap */
       background:
         radial-gradient(ellipse 65% 65% at 0%   0%,   var(--hero-red-1) 0%, transparent 58%),
         radial-gradient(ellipse 58% 58% at 100% 100%, var(--hero-red-2) 0%, transparent 55%);
@@ -249,7 +249,7 @@
      *   image_width = vh × (864 ÷ 1231) = vh × 0.702
      *   half_width  = 35.1vh
      * On narrow viewports (mobile) the image overflows the container
-     * and the gradient stops go off-screen — no hard edge appears.
+     * and the gradient stops go off-screen: no hard edge appears.
      */
     .hero-bg-wrap {
       position: fixed;
@@ -290,7 +290,7 @@
       transition: background 0.35s;
     }
 
-    /* CSS cloud corners — lower opacity: image already has its own ornaments */
+    /* CSS cloud corners: lower opacity: image already has its own ornaments */
     .hero-cloud { position: absolute; pointer-events: none; z-index: 1; opacity: 0.20; }
     .hero-cloud-tl { top: 0; left: 0; }
     .hero-cloud-br { bottom: 0; right: 0; transform: rotate(180deg); }
@@ -799,7 +799,7 @@
 
     /* ── Tablet / large phone (≤ 640px) ─── */
     @media (max-width: 640px) {
-      /* Hide "Language" label — icons are self-explanatory */
+      /* Hide "Language" label: icons are self-explanatory */
       .lang-bar-label { display: none; }
 
       /* Hero eyebrow: reduce letter-spacing so long phrase doesn't overflow */
@@ -940,7 +940,7 @@
   <!-- ══ HERO ════════════════════════════════ -->
   <div class="hero">
 
-    <!-- Background image — blurs & fades as you scroll, sharpens on return -->
+    <!-- Background image: blurs & fades as you scroll, sharpens on return -->
     <div class="hero-bg-wrap" aria-hidden="true">
       <img class="hero-bg-img" id="hero-bg-img" alt="" draggable="false">
     </div>
@@ -1062,7 +1062,7 @@
         3. Replace YOUR_FORM_ID below
       -->
       <form id="rsvp-form" action="https://formspree.io/f/mdawdjjy" method="POST" novalidate>
-        <input type="hidden" name="_subject" value="Wedding RSVP — Giamo & Kim Uyên 🥂">
+        <input type="hidden" name="_subject" value="Wedding RSVP · Giamo & Kim Uyên 🥂">
         <input type="hidden" name="_lang" id="hidden-lang" value="en">
         <div class="form-group">
           <label class="field-label" for="f-name" data-i18n="label_name">Your Name</label>
@@ -1130,13 +1130,13 @@
              C466,66 500,86 552,76 C604,66 638,86 690,76 C742,66 776,86 828,76
              C880,66 914,86 966,76 C1018,66 1052,86 1104,76 C1156,66 1190,86 1242,76
              C1294,66 1360,88 1440,76 L1440,110 L0,110 Z" fill="#B01C14" opacity="0.92"/>
-    <!-- Gold crest line — front wave -->
+    <!-- Gold crest line: front wave -->
     <path d="M0,74 C52,57 86,90 138,76 C190,62 224,86 276,76 C328,66 362,86 414,76
              C466,66 500,86 552,76 C604,66 638,86 690,76 C742,66 776,86 828,76
              C880,66 914,86 966,76 C1018,66 1052,86 1104,76 C1156,66 1190,86 1242,76
              C1294,66 1360,88 1440,76"
           fill="none" stroke="#D4A84A" stroke-width="2.2" opacity="0.60"/>
-    <!-- Gold crest line — mid wave -->
+    <!-- Gold crest line: mid wave -->
     <path d="M0,65 C66,44 106,84 164,64 C222,44 262,82 320,64 C378,46 418,82 476,64
              C534,46 574,82 632,64 C690,46 730,82 788,64 C846,46 886,82 944,64"
           fill="none" stroke="#D4A84A" stroke-width="1.3" opacity="0.30"/>
@@ -1198,7 +1198,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       en: {
         lang_label:'Language', nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', hero_eyebrow:'You are invited to the wedding of',
         and_word:'and', date_ord:'th',
-        alert_error:'Something went wrong sending your RSVP. Please check your internet connection and try again — or contact us directly if it keeps failing.',
+        alert_error:'Something went wrong sending your RSVP. Please check your internet connection and try again, or contact us directly if it keeps failing.',
         month:'august', netherlands:'Netherlands',
         tagline_main:'GET READY TO RAISE\nA GLASS WITH US',
         tagline_sub:'Come hungry, happy, and ready to party!', scroll:'scroll',
@@ -1220,7 +1220,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       nl: {
         lang_label:'Taal', nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", hero_eyebrow:'Je bent uitgenodigd voor de bruiloft van',
         and_word:'en', date_ord:'',
-        alert_error:'Er ging iets mis bij het versturen van je RSVP. Controleer je internetverbinding en probeer het opnieuw — of neem rechtstreeks contact met ons op als het blijft mislukken.',
+        alert_error:'Er ging iets mis bij het versturen van je RSVP. Controleer je internetverbinding en probeer het opnieuw, of neem rechtstreeks contact met ons op als het blijft mislukken.',
         month:'augustus', netherlands:'Nederland',
         tagline_main:'MAAK JE KLAAR OM\nTE PROOSTEN',
         tagline_sub:'Kom hongerig, vrolijk en klaar om te feesten!', scroll:'scroll',
@@ -1242,7 +1242,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       it: {
         lang_label:'Lingua', nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', hero_eyebrow:'Sei invitato al matrimonio di',
         and_word:'e', date_ord:'',
-        alert_error:"Qualcosa è andato storto nell'invio del tuo RSVP. Controlla la connessione internet e riprova — oppure contattaci direttamente se il problema persiste.",
+        alert_error:"Qualcosa è andato storto nell'invio del tuo RSVP. Controlla la connessione internet e riprova, oppure contattaci direttamente se il problema persiste.",
         month:'agosto', netherlands:'Paesi Bassi',
         tagline_main:'A CUORE APERTO\nE CON UN CALICE PIENO,',
         tagline_sub:'tra un brindisi e una risata,\nil bello sarà semplicemente stare insieme!', scroll:'scorri',
@@ -1264,7 +1264,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       vi: {
         lang_label:'Ngôn ngữ', nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', hero_eyebrow:'Trân trọng kính mời bạn chung vui lễ cưới của',
         and_word:'và', date_ord:'',
-        alert_error:'Đã xảy ra lỗi khi gửi xác nhận của bạn. Vui lòng kiểm tra kết nối internet và thử lại — hoặc liên hệ trực tiếp với tụi mình nếu vẫn không gửi được.',
+        alert_error:'Đã xảy ra lỗi khi gửi xác nhận của bạn. Vui lòng kiểm tra kết nối internet và thử lại, hoặc liên hệ trực tiếp với tụi mình nếu vẫn không gửi được.',
         month:'tháng 8', netherlands:'Hà Lan',
         tagline_main:'HÃY SẴN SÀNG\nNÂNG LY CÙNG CHÚNG TÔI',
         tagline_sub:'Tinh thần phấn khởi và sẵn sàng vui hết mình!', scroll:'cuộn xuống',
@@ -1276,7 +1276,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
         rsvp_yes:'Có, tôi sẽ đến! 🥂', rsvp_no:'Tiếc rằng tôi không thể đến được 😢',
         label_group:'Tên những người trong nhóm của bạn', ph_group:'Liệt kê tất cả những người đến cùng bạn, mỗi dòng một tên',
         btn_submit:'Gửi RSVP', rsvp_deadline:'Vui lòng phản hồi trước ngày 1 tháng 6 năm 2026',
-        success_h:'Cảm ơn bạn!', success_p:'Tụi mình đã nhận được xác nhận của bạn rồi — rất háo hức được chung vui cùng bạn trong ngày trọng đại!',
+        success_h:'Cảm ơn bạn!', success_p:'Tụi mình đã nhận được xác nhận của bạn rồi, rất háo hức được chung vui cùng bạn trong ngày trọng đại!',
         gift_eyebrow:'Từ tận đáy lòng...', gift_heading:'Lời tri ân',
         gift_p1:'Chúng con xin gởi lời cảm ơn chân thành và sâu sắc nhất tới Ông Bà, Cha Mẹ, Cô, Dì,  Chú, Bác, họ hàng gần xa. Biết ơn vì mọi người đã bỏ thời gian và không ngại đường xá xa xôi, dành thời gian quý báu để cùng Chúng Con chia sẻ niềm vui ngày hôm nay. Sự có mặt của mọi người là một món quà lớn lao đã làm cho bữa tiệc cưới của Chúng Con trở nên hoàn hảo và trọn vẹn hơn bao giờ hết. Một lần nữa Chúng con xin chân thành cảm ơn. ',
         gift_p2:'',
@@ -1328,16 +1328,16 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
         if (t.gift_p2 && t.gift_p2.trim()) html += `<p style="margin-top:22px">${t.gift_p2}</p>`;
         gb.innerHTML = html;
       }
-      document.title = `Giamo & Kim Uyên — 29 ${t.month} 2026`;
+      document.title = `Giamo & Kim Uyên · 29 ${t.month} 2026`;
     }
 
     /* ── THEME TOGGLE ─────────────────────── */
 
     /*
-     * Light-mode image — dedicated file swap
+     * Light-mode image: dedicated file swap
      * ----------------------------------------
      * hero-bg-light.png is a purpose-built cream-background version of the
-     * same artwork.  We simply swap the <img> src on theme change — no
+     * same artwork.  We simply swap the <img> src on theme change: no
      * canvas processing needed.  The lateral CSS gradient already uses
      * var(--bg) which resolves to #F8F2E4 in light mode, so the edges
      * blend seamlessly into the page background.
@@ -1448,7 +1448,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
 
     /* ── HERO BACKGROUND: SCROLL BLUR / FADE ──────────────────────────── */
     /*
-     * The image is position:fixed and pinned — it never moves with scroll.
+     * The image is position:fixed and pinned: it never moves with scroll.
      * On scroll we only animate blur (0 → 11px) and opacity (1 → 0.32)
      * so that content below the hero reads clearly.
      * Theme-related colour changes are handled by _applyThemeImage() above
@@ -1529,7 +1529,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       };
 
       /* Pause when the tab/page is hidden (mobile lock screen, tab switch),
-         resume when visible again — but only if the user wanted it on. */
+         resume when visible again: but only if the user wanted it on. */
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
           if (!audio.paused) audio.pause();
@@ -1539,7 +1539,7 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
       });
 
       /* Try immediate autoplay; if blocked, start on first deliberate interaction.
-         'scroll' is intentionally NOT in the list — we don't want music to start
+         'scroll' is intentionally NOT in the list: we don't want music to start
          just because someone scrolls to read the invite. */
       audio.play().then(function () {
         playing = true;
