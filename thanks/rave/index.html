@@ -388,7 +388,7 @@ var MUS = (function () {
 
   /* the analyser, made on a real tap or click so the browser never mutes the song; only a refinement here */
   /* audio output delay: measured from the AudioContext once there is one; until then a typical 25 ms */
-  var ac = null, an = null, buf = null, latency = 0.025, els = [audio];
+  var ac = null, an = null, duck = null, buf = null, latency = 0.025, els = [audio];
   /* every music element gets its own gain, so the crossfade between the songs runs on the audio clock (and works where
      element volume is fixed, as on iOS) */
   function route(e) { if (!ac || e.__g) return; try { var sN = ac.createMediaElementSource(e), g = ac.createGain(); sN.connect(g); g.connect(an); e.__g = g; } catch (_) {} }
@@ -398,7 +398,8 @@ var MUS = (function () {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ac = new AC();
       an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
-      an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
+      /* the duck: one gain after the analyser, so the music can step back for the sax while the visuals still read the song */
+      duck = ac.createGain(); an.connect(duck); duck.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
       els.forEach(route);
       if (ac.state === 'suspended') ac.resume();
     } catch (_) { an = null; }
@@ -523,7 +524,8 @@ var MUS = (function () {
     add: function (e) { if (els.indexOf(e) < 0) { els.push(e); route(e); } },
     lead: function (e) { audio = e; },
     gain: function (e) { return e.__g || null; },
-    ctx: function () { return ac; }
+    ctx: function () { return ac; },
+    duck: function () { return duck; }
   };
   return { S: S, update: update, maps: maps, get audio() { return audio; }, mediaTime: mediaTime, get an() { return an; }, get ac() { return ac; } };
 })();
@@ -1608,9 +1610,113 @@ if (!calm) (function () {
     else ok();
   }
 
+  /* ── the saxophones getting louder: the sound of the last video. Arriving at the ride home with the music on (so only after
+     a real tap; it never starts sound by itself), the song ducks over a second, the video starts again from its first frame
+     and the sax comes in together with it, from the point in the clip that makes its end land on the video's end (the clip's
+     length minus the video's, both read at runtime). The sax gain grows from quiet over that span, on top of the clip's own
+     crescendo, through a limiter so the top stays clean. When the video loops, or the visitor scrolls back up out of the
+     scene, the sax fades out and the song comes back. Once per arrival: it re-arms only when the visitor is well above the
+     scene again. With the tab hidden it fades and waits, like the songs. */
+  var SAX = (function () {
+    var rideSec = document.getElementById('ride'); if (!rideSec || !RA || !RA.duck) return null;
+    var vid = rideSec.querySelector('video'), still = rideSec.classList.contains('still');
+    var rmq = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+    var G0 = 1.2, G1 = 4.0, DUCK = 0.25, LEN = 32.7, VLEN = 20.04;
+    var el = null, g = null, lim = null, an2 = null, lvBuf = null, ac = null, duckN = null;
+    var state = 0, armed = true, held = false, offT = 0, ticking = false, lvl = 0, raf = 0, off = 0, lastVT = 0;
+    function to(prm, v, s) { var n = ac.currentTime; prm.cancelScheduledValues(n); prm.setValueAtTime(prm.value, n); prm.linearRampToValueAtTime(v, n + s); }
+    function ensureEl() { if (el) return; el = new Audio(); el.preload = 'auto'; el.src = './sax.mp3'; el.addEventListener('ended', ended); }
+    function saxLen() { return el && isFinite(el.duration) && el.duration > 1 ? el.duration : LEN; }
+    function vidLen() { return vid && isFinite(vid.duration) && vid.duration > 1 ? vid.duration : VLEN; }
+    function wire() {
+      ac = RA.ctx(); duckN = RA.duck(); if (!ac || !duckN || ac.state !== 'running') return false;
+      if (g) return true;
+      try {
+        var sN = ac.createMediaElementSource(el); g = ac.createGain(); g.gain.value = 0;
+        lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+        an2 = ac.createAnalyser(); an2.fftSize = 512; lvBuf = new Float32Array(an2.fftSize);
+        sN.connect(g); g.connect(lim); lim.connect(ac.destination); lim.connect(an2);
+        return true;
+      } catch (_) { g = null; return false; }
+    }
+    /* the sax's own gain from a point in the clip: quiet to loud on a log curve over the played span, a short fade at the end */
+    function schedule(pos, fadeIn) {
+      var len = saxLen(), n = ac.currentTime, k = Math.max(0, Math.min(1, (pos - off) / Math.max(0.5, len - off)));
+      var at = G0 * Math.pow(G1 / G0, k), end = n + Math.max(0.5, len - pos);
+      g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n);
+      g.gain.linearRampToValueAtTime(at, n + fadeIn);
+      if (end - 0.35 > n + fadeIn) g.gain.exponentialRampToValueAtTime(G1, end - 0.35);
+      g.gain.linearRampToValueAtTime(0.0001, end);
+    }
+    function soundOn() { var c = RA.ctx(); return playing && !audio.paused && !audio.muted && !document.hidden && !resume && !!c && c.state === 'running'; }
+    function begin() {
+      ensureEl(); if (!wire()) return false;
+      clearTimeout(offT); held = false;
+      off = Math.max(0, saxLen() - vidLen());
+      try { el.currentTime = off; } catch (_) {}
+      /* the video from its first frame, together with the sax */
+      if (vid) { try { vid.currentTime = 0; } catch (_) {} lastVT = 0; if (vid.paused && !still) { var vp = vid.play(); if (vp && vp.catch) vp.catch(function () {}); } }
+      schedule(off, 0.25); to(duckN.gain, DUCK, 1.0);
+      state = 1; haptic('thump'); pulse();
+      var pr = el.play(); if (pr && pr.catch) pr.catch(function () { stop(); });
+      return true;
+    }
+    function stop() {
+      if (state !== 1 || !g) return;
+      state = 2; held = false; to(g.gain, 0, 0.8); to(duckN.gain, 1, 1.4);
+      clearTimeout(offT); offT = setTimeout(function () { if (state === 2) { el.pause(); state = 0; } }, 900);
+    }
+    function ended() { if (state === 0) return; state = 0; held = false; if (duckN) to(duckN.gain, 1, 1.6); }
+    /* the video looping back to its start ends the sax: it plays once per arrival, not on every loop */
+    if (vid) vid.addEventListener('timeupdate', function () { var t = vid.currentTime; if (state === 1 && !held && t < lastVT - 1) stop(); lastVT = t; });
+    /* the frame breathes with the sax: a small zoom of the video, by the level after the limiter (motion only) */
+    function pulse() {
+      if (raf || still || !vid || (rmq && rmq.matches)) return;
+      var step = function () {
+        if (state === 0 && lvl < 0.004) { raf = 0; vid.style.transform = ''; return; }
+        raf = requestAnimationFrame(step);
+        var v = 0; if (an2 && state === 1 && !el.paused) { an2.getFloatTimeDomainData(lvBuf); var q = 0; for (var i = 0; i < lvBuf.length; i++) q += lvBuf[i] * lvBuf[i]; v = Math.min(1, Math.sqrt(q / lvBuf.length) * 3.2); }
+        lvl += (v - lvl) * (v > lvl ? 0.35 : 0.08);
+        vid.style.transform = 'scale(' + (1 + 0.035 * lvl).toFixed(4) + ')';
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function check() {
+      ticking = false;
+      var r = rideSec.getBoundingClientRect(), vh = innerHeight || 1, d = r.top / vh;
+      var vis = r.bottom > 0 && r.top < vh, bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      if (!el && d < 2.5) ensureEl();
+      /* the scene is 3 screens tall and its screen is open from about a third in; the calm version is one still frame */
+      var arrive = vis && (still ? (d <= 0.15 || bottom) : d <= -0.6);
+      var leave = still ? d > 0.45 : d > -0.25;
+      if (still ? d > 0.9 : d > 0.5) armed = true;
+      if (state === 1 && !held && leave) stop();
+      if (held && leave) { held = false; stop(); }
+      if (arrive && armed && state !== 1 && soundOn() && begin()) armed = false;
+    }
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req, { passive: true });
+    return {
+      stop: stop,
+      /* tab hidden: a quick fade, then pause; back: on from where it was, if the visitor is still in the scene with the music on */
+      hide: function () { if (state !== 1 || !g || held) return; held = true; to(g.gain, 0, 0.25); clearTimeout(offT); offT = setTimeout(function () { if (held) el.pause(); }, 280); },
+      show: function () {
+        if (!held) return;
+        setTimeout(function () {
+          if (!held) return;
+          if (!playing || document.hidden || !wire()) { held = false; stop(); return; }
+          held = false; clearTimeout(offT); schedule(el.currentTime || off, 0.7); to(duckN.gain, DUCK, 0.3);
+          var pr = el.play(); if (pr && pr.catch) pr.catch(function () { stop(); });
+          req();
+        }, 120);
+      },
+      state: function () { return { state: state, armed: armed, held: held, off: +off.toFixed(2), t: el ? +el.currentTime.toFixed(2) : null, vt: vid ? +vid.currentTime.toFixed(2) : null, paused: el ? el.paused : null, gain: g ? +g.gain.value.toFixed(3) : null, duck: duckN ? +duckN.gain.value.toFixed(3) : null, lvl: +lvl.toFixed(3) }; }
+    };
+  })();
+
   window.toggleMusic = function () {
     haptic(playing ? 'tick' : 'thump', true);
-    if (playing) { playing = false; stopPreview(); abort(); audio.pause(); reflectOff(); }
+    if (playing) { playing = false; if (SAX) SAX.stop(); stopPreview(); abort(); audio.pause(); reflectOff(); }
     else { startMusic(); }
   };
 
@@ -1618,6 +1724,7 @@ if (!calm) (function () {
      before. The visuals follow the song's own clock, so they are on the beat again at once. */
   var resume = 0;   /* 0 nothing, 1 the music, 2 the muted preview */
   function away() {
+    if (SAX) SAX.hide();
     if (resume) return;
     if (!playing) { if (pvOn()) { resume = 2; pv.pause(); } return; }
     if (audio.paused) return;
@@ -1625,6 +1732,7 @@ if (!calm) (function () {
     rampVol(0, 250, function () { if (resume) audio.pause(); });
   }
   function back() {
+    if (SAX && !document.hidden) SAX.show();
     if (document.hidden || !resume) return;
     var r = resume; resume = 0;
     if (r === 2) { if (!playing) tryPreview(); return; }
@@ -1636,7 +1744,7 @@ if (!calm) (function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) away(); else back(); });
   addEventListener('pagehide', away);
   addEventListener('pageshow', back);
-  window.__music = { state: function () { return { playing: playing, preview: preview, paused: audio.paused, pv: pvOn(), pvT: pv ? +pv.currentTime.toFixed(2) : null, muted: audio.muted, waiting: document.body.classList.contains('waiting'), resume: resume, vol: +audio.volume.toFixed(2), t: +audio.currentTime.toFixed(2) }; } };
+  window.__music = { state: function () { return { playing: playing, preview: preview, paused: audio.paused, pv: pvOn(), pvT: pv ? +pv.currentTime.toFixed(2) : null, muted: audio.muted, waiting: document.body.classList.contains('waiting'), resume: resume, vol: +audio.volume.toFixed(2), t: +audio.currentTime.toFixed(2), sax: SAX ? SAX.state() : null }; } };
 
   var first = document.hidden ? null : audio.play();
   if (first && first.then) first.then(function () {
