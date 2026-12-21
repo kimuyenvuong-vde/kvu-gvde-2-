@@ -762,7 +762,8 @@ var PHOTOS = [
   { g: 'day', id: 'l15', src: 'p/n15.jpg', w: 1600, h: 1200, alt: 'The whole group crouching in a row on a city square', cap: '' },
   /* ceremony */
   { g: 'ceremony', id: 'aa875310ed', src: 'p/w-aa875310ed.jpg', w: 1600, h: 1066, time: '16:37', alt: 'The bride walking down the aisle past applauding guests', cap: '' },
-  { g: 'ceremony', id: 'ada3861fb4', src: 'p/w-ada3861fb4.jpg', w: 1600, h: 1066, time: '16:37', alt: 'The bride on the aisle, guests clapping on both sides', cap: '' },
+  /* surya: Kiara's cut-in, Frozen Inferno */
+  { g: 'surya', id: 'ada3861fb4', src: 'p/w-ada3861fb4.jpg', w: 1600, h: 1066, time: '16:37', alt: 'The bride on the aisle, guests clapping on both sides', cap: '' },
   /* aisle2 */
   { g: 'aisle2', id: 'a877ec963c', src: 'p/w-a877ec963c.jpg', w: 1600, h: 1066, time: '16:37', alt: 'Guests filming and cheering as the bride arrives', cap: '' },
   { g: 'aisle2', id: 'baa2585cf8', src: 'p/w-baa2585cf8.jpg', w: 1066, h: 1600, time: '17:06', alt: 'Guests seated in the garden, cheering from their chairs', cap: '' },
@@ -818,6 +819,7 @@ var GROUPS = [
   { g: 'eun', k: 'sd', ck: 'eun', pl: 'Gin-san', n: 'Ara Haan', s: 'Eun Mode', fx: 'eun', kick: 'Awakening · Nine-Tailed Fox', stage: 'Side Quest · Eun Awakens', short: 'Eun', place: 'Night out' },
   { g: 'day', nocut: true, k: 'rs', stage: 'Side Quest · Daylight Raid', short: 'Daylight', place: 'Daylight' },
   { g: 'ceremony', k: 'lk', pl: 'Blaze', n: 'Lord Knight', s: "Sonic Blade", fx: 'sonic', kick: 'Special active', stage: 'Stage 1 · The Aisle', short: 'Stage 1', place: 'Ceremony' },
+  { g: 'surya', k: 'sy', pl: 'Kiara', n: 'Surya', s: "Frozen Inferno", fx: 'frozen', kick: 'Master skill', stage: 'Stage 1 · The Aisle', short: 'Stage 1', place: 'Ceremony' },
   { g: 'aisle2', k: 'rs', pl: 'Fang', n: 'Rune Slayer', s: "Phoenix Talon", fx: 'phoenix', kick: 'Special active', stage: 'Stage 1 · The Aisle', short: 'Stage 1', place: 'Ceremony' },
   { g: 'garden', k: 'bm', pl: 'Muteki', n: 'Blade Master', s: "Hypersonic Stab", fx: 'shockwave', kick: 'Special active', stage: 'Stage 2 · The Garden of Kings', short: 'Stage 2', place: 'Garden' },
   { g: 'boss', short: 'Boss' },
@@ -828,8 +830,8 @@ var GROUPS = [
   { g: 'inn', k: 'lk', pl: 'Blaze', n: 'Lord Knight', s: "Sandstorm", fx: 'sonic', kick: 'Rest point · Special active', stage: 'Rest Point · The Inn', short: 'Inn', place: 'The inn' },
   { g: 'final', short: 'Final' }
 ];
-var COLS = { lk: ['#E23B2E', '#DDE3EA'], bm: ['#2F9BFF', '#DDEFFF'], rs: ['#9A4DFF', '#FF4D6A'], tt: ['#7CC6FF', '#FFFFFF'], sd: ['#FFB23D', '#FF7A1A'], eun: ['#CFE6FF', '#FFD27A'] };
-var ART = { lk: 'p/c-lk.webp', bm: 'p/c-bm.webp', rs: 'p/c-rs.webp', tt: 'p/c-tt.webp', sd: 'p/c-sd.webp', eun: 'p/c-eun.webp' };
+var COLS = { lk: ['#E23B2E', '#DDE3EA'], bm: ['#2F9BFF', '#DDEFFF'], rs: ['#9A4DFF', '#FF4D6A'], tt: ['#7CC6FF', '#FFFFFF'], sd: ['#FFB23D', '#FF7A1A'], eun: ['#CFE6FF', '#FFD27A'], sy: ['#3FD6C2', '#FF4D5E'] };
+var ART = { lk: 'p/c-lk.webp', bm: 'p/c-bm.webp', rs: 'p/c-rs.webp', tt: 'p/c-tt.webp', sd: 'p/c-sd.webp', eun: 'p/c-eun.webp', sy: 'p/c-sy.webp' };
 (function build() {
   var boss = document.getElementById('boss'), awaken = document.querySelector('.track.awaken'), main = boss.parentNode;
   boss.dataset.g = 'boss'; awaken.dataset.g = 'final';
@@ -899,7 +901,7 @@ var DEBUG = /[?&]debug\b/.test(location.search);
 if (DEBUG) ['bg-music', 'bg-music2', 'bg-music3', 'bg-music4'].forEach(function (id) { $(id).muted = true; });
 document.body.classList.add(calm ? 'calm' : 'live');
 var hexRgb = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-var COL = { lk: '#E23B2E', bm: '#2F9BFF', rs: '#9A4DFF', tt: '#7CC6FF', sd: '#FFB23D', eun: '#CFE6FF', el: '#5FD4FF' };
+var COL = { lk: '#E23B2E', bm: '#2F9BFF', rs: '#9A4DFF', tt: '#7CC6FF', sd: '#FFB23D', eun: '#CFE6FF', sy: '#3FD6C2', el: '#5FD4FF' };
 
 /* ===================================================== drawn decoration (SVG, original) ===================================================== */
 /* a seeded random, so the runes are the same on every visit */
@@ -1261,7 +1263,8 @@ var SKILL_HAP = {
   splash: [0, 80, 40, 25, 40, 15],                            /* Splash Explosion: the rune detonates */
   field: [0, 35, 120, 8, 80, 8, 80, 8, 80, 8],                /* Tactical Field: device lands, pillars rise */
   wrath: [0, 8, 60, 8, 60, 8, 60, 8, 60, 8, 120, 60],         /* Heaven's Wrath: light rain, then the bloom */
-  eun: [0, 12, 30, 16, 30, 22, 30, 30]                        /* Eun: a swelling fox-fire pulse */
+  eun: [0, 12, 30, 16, 30, 22, 30, 30],                       /* Eun: a swelling fox-fire pulse */
+  frozen: [0, 60, 40, 12, 25, 12, 25, 12, 154, 20, 360, 35]   /* Frozen Inferno: the ice erupts, spikes race out, a flare, then it shatters */
 };
 var SKILL_TIMED = {
   shelling: [300, 12, 160, 12, 160, 12, 160, 12, 160, 12, 160, 12, 200, 60],   /* Siege Shelling: six shots and the big seventh */
@@ -1411,7 +1414,7 @@ var TOWNS = [
   { id: 'elder', n: 'Elder', gs: ['bar'] },
   { id: 'bethma', n: 'Bethma', gs: ['booth2'] },
   { id: 'altera', n: 'Altera', gs: ['eun', 'day'] },
-  { id: 'feita', n: 'Feita', gs: ['ceremony', 'aisle2'] },
+  { id: 'feita', n: 'Feita', gs: ['ceremony', 'surya', 'aisle2'] },
   { id: 'velder', n: 'Velder', gs: ['garden'] },
   { id: 'hamel', n: 'Hamel', gs: ['boss'], boss: true },
   { id: 'sander', n: 'Sander', gs: ['dinner', 'party'] },

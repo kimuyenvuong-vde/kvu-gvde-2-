@@ -1750,14 +1750,15 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
 
   });
 
-  /* ======================= spirit: shelling, field, tiger, wrath, eun ======================= */
-  load(['shelling', 'field', 'tiger', 'wrath', 'eun'], function () {
+  /* ======================= spirit: shelling, field, tiger, wrath, eun, frozen ======================= */
+  load(['shelling', 'field', 'tiger', 'wrath', 'eun', 'frozen'], function () {
 /* spirit.js: Tactical Trooper and Sakra Devanam / Eun skill effects (Canvas2D, one overlay shared by running plays)
   shelling Siege Shelling:seven glowing shells arc in,flame-tongue impacts,debris,dark smoke columns,scorch marks
   field Tactical Field:a beacon lands,a sharp pre-rendered hex tech field unrolls,pointed light pillars rise
   tiger Fierce Tiger:four wide spear thrusts with air ripples,then a four-claw tiger rake
   wrath Heaven's Wrath: golden spear light rains down, a great pillar lands, a lotus of light blooms
   eun Eun:foxfire gathers,nine fluffy white fox tails fan out around the host,foxfire bursts at the tips
+  frozen Surya, Frozen Inferno:an ice-hell seal, a burst of ice crystals with teal and red foxfire, then they shatter
   Layers:additive light pass,3-level downsampled bloom,smoke/scorch/fur composited behind the light,debris on top.*/
 (function(){
   'use strict';
@@ -1776,6 +1777,9 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   GOLD=[255,196,70],PALEGOLD=[255,236,170],LILAC=[196,160,255],VIOLET=[140,96,255],WHITE=[255,255,255];
   var RAMP_FIRE=[[0,60,8,0,0],[0.12,150,25,5,0.45],[0.3,240,80,10,0.85],[0.52,255,160,40,1],[0.75,255,225,140,1],[1,255,255,245,1]];
   var RAMP_FOX=[[0,50,20,110,0],[0.14,110,60,220,0.4],[0.36,170,130,255,0.8],[0.62,220,200,255,1],[1,255,255,255,1]];
+  var TEAL=[63,214,194],FROST=[205,255,248],CRIM=[255,58,84];
+  var RAMP_TEAL=[[0,8,40,52,0],[0.14,16,110,120,0.4],[0.36,46,200,186,0.8],[0.62,170,255,238,1],[1,255,255,255,1]];
+  var RAMP_RED=[[0,60,0,12,0],[0.14,150,10,32,0.45],[0.36,240,48,72,0.85],[0.62,255,150,150,1],[1,255,245,240,1]];
 
   /* ---------------- procedural textures ---------------- */
   function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -1906,17 +1910,35 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   var T=P[N];
   return{c:cv,bx:ox,by:oy,tx:T.x+ox,ty:T.y+oy,len:L};
   }
+  /* an ice crystal: two facets (lit and shaded), a white glowing rim and ridge, a few cracks, the base fading out */
+  function crystalTex(seed,W,H){
+  var c=mk(W,H),x=c.getContext('2d'),cx=W/2,hw=W*0.34,tx=cx+(hash(seed,1,5)-0.5)*W*0.12,sy=H*(0.12+0.1*hash(seed,2,5)),mx=cx+(hash(seed,3,5)-0.5)*W*0.1,b=H,k;
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(235,255,252,0.95)');g.addColorStop(0.3,'rgba(110,235,220,0.62)');g.addColorStop(1,'rgba(30,140,150,0)');
+  x.beginPath();x.moveTo(tx,3);x.lineTo(cx-hw,sy);x.lineTo(cx-hw*0.86,b);x.lineTo(mx,b);x.closePath();x.fillStyle=g;x.fill();
+  g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(150,245,235,0.75)');g.addColorStop(0.35,'rgba(40,160,170,0.42)');g.addColorStop(1,'rgba(10,70,90,0)');
+  x.beginPath();x.moveTo(tx,3);x.lineTo(mx,b);x.lineTo(cx+hw*0.86,b);x.lineTo(cx+hw,sy);x.closePath();x.fillStyle=g;x.fill();
+  x.lineJoin='round';x.lineCap='round';x.shadowColor='rgba(120,255,235,1)';x.shadowBlur=max(3,W*0.14);
+  x.strokeStyle='rgba(255,255,255,0.95)';x.lineWidth=max(1.4,W*0.032);
+  x.beginPath();x.moveTo(cx-hw*0.86,b*0.9);x.lineTo(cx-hw,sy);x.lineTo(tx,3);x.lineTo(cx+hw,sy);x.lineTo(cx+hw*0.86,b*0.9);x.stroke();
+  x.lineWidth=max(1,W*0.02);x.globalAlpha=0.85;x.beginPath();x.moveTo(tx,3);x.lineTo(mx,b*0.85);x.stroke();
+  x.shadowBlur=0;x.globalAlpha=0.55;x.lineWidth=max(0.8,W*0.012);
+  for(k=0;k<5;k++){var yy=H*(0.22+0.55*hash(seed,k,9)),xx=cx+(hash(seed,k,11)-0.5)*hw*1.2;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+(hash(seed,k,13)-0.5)*hw,yy+H*0.1);x.lineTo(xx+(hash(seed,k,17)-0.5)*hw*1.4,yy+H*0.17);x.stroke();}
+  x.globalAlpha=1;x.globalCompositeOperation='destination-in';g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#000');g.addColorStop(0.72,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  return c;
+  }
   var TX=null;
   function tex(){
   if(TX)return TX;
   TX={fire:sheet(RAMP_FIRE,11,0),flame:sheet(RAMP_FIRE,5,1),fox:sheet(RAMP_FOX,23,1),
-  smoke:smokeSet([52,46,44],3,2.4),dust:smokeSet([150,132,110],7),steam:smokeSet([170,182,196],13),scorch:scorchTex(),tail:null};
+  smoke:smokeSet([52,46,44],3,2.4),dust:smokeSet([150,132,110],7),steam:smokeSet([170,182,196],13),scorch:scorchTex(),tail:null,
+  tfox:sheet(RAMP_TEAL,29,1),rfox:sheet(RAMP_RED,31,1),frost:smokeSet([150,214,214],17),
+  cry:{big:[crystalTex(1,96,384),crystalTex(2,96,384),crystalTex(3,96,384)],chip:[crystalTex(7,24,64),crystalTex(8,24,64)]}};
   return TX;
   }
   if(window.requestIdleCallback)requestIdleCallback(function(){try{var T=tex();if(!T.tail)T.tail=tailTex();}catch(e){}},{timeout:2500});
 
   /* ---------------- particle pool ---------------- */
-  var K_GLOW=0,K_SPARK=1,K_SMOKE=2,K_DEBRIS=3,K_FIRE=4,K_PETAL=5,K_MOTE=6;
+  var K_GLOW=0,K_SPARK=1,K_SMOKE=2,K_DEBRIS=3,K_FIRE=4,K_PETAL=5,K_MOTE=6,K_SHARD=7;
   var NP=1600,POOL=[],pc=0;
   for(var i=0;i<NP;i++)POOL.push({on:false,k:0,x:0,y:0,vx:0,vy:0,dr:0,g:0,life:1,age:0,s0:1,s1:1,rot:0,vr:0,a:1,
   img:null,imgs:null,col:'#fff',gy:1e9,cu:0,sd:0,asp:1,pw:1.5});
@@ -1960,6 +1982,13 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   for(var i=0;i<n;i++){var p=spawn(K_PETAL),a=-PI/2+rnd(-1.4,1.4),v=rnd(v0,v1);
   p.x=x;p.y=y;p.vx=cos(a)*v;p.vy=sin(a)*v;p.g=160;p.dr=2.6;p.life=(life||1)*rnd(0.7,1.3);
   p.s0=rnd(9,16)*sc;p.img=gl(c);p.rot=Math.random()*TAU;p.vr=rnd(-7,7);p.a=0.9;}
+  }
+  /* ice chips: small crystal sprites that tumble and fall */
+  function shards(x,y,n,ang,spread,v0,v1,sz,life){
+  var T=tex();
+  for(var i=0;i<n;i++){var p=spawn(K_SHARD),a=ang+(Math.random()-0.5)*spread,v=rnd(v0,v1);
+  p.x=x;p.y=y;p.vx=cos(a)*v;p.vy=sin(a)*v;p.g=1100;p.dr=0.9;p.life=life*rnd(0.7,1.2);p.s0=sz*rnd(0.6,1.3);
+  p.img=T.cry.chip[i&1];p.rot=Math.random()*TAU;p.vr=rnd(-12,12);p.a=0.95;}
   }
   function mote(x,y,vx,vy,life,col,s,g){var p=spawn(K_MOTE);p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.life=life;p.col=col;p.s0=s;p.g=g||0;p.dr=1.2;return p;}
 
@@ -2120,6 +2149,8 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   }else if(p.k===K_MOTE){
   c.globalAlpha=(1-t)*(0.6+0.4*sin(p.age*40+p.sd));c.fillStyle=p.col;s=p.s0;
   c.fillRect(p.x-s/2,p.y-s/2,s,s);
+  }else if(p.k===K_SHARD){
+  c.globalAlpha=p.a*(1-t*t);rot(c,p.img,p.x,p.y,p.s0*0.38,p.s0,p.rot,d);
   }else if(p.k===K_DEBRIS&&p.age<0.45){
   c.globalAlpha=(1-p.age/0.45)*0.75;s=p.s0*4;c.drawImage(hot,p.x-s/2,p.y-s/2,s,s);
   }
@@ -2609,6 +2640,118 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   c.globalAlpha=0.25*tf;c.drawImage(gl(LILAC),tl.x-s*2,tl.y-s*2,s*4,s*4);
   }
   c.globalAlpha=1;c.fillStyle=LIL;
+  };
+  return f;
+  });
+
+  /* ============ frozen: Surya, Frozen Inferno (master skill, Ice Hell) ============ */
+  /* foxfire gathers at the hand and darts to the ground, an ice-hell seal draws on, a cluster of ice crystals
+     erupts (hit-stop, shake), smaller spikes race out along the ground with teal foxfire burning on every tip and
+     red foxfire at the heart, a flare, then everything shatters into tumbling ice chips and frost mist */
+  function crys(c,img,x,y,w,h,a,dp){var co=cos(a),si=sin(a);c.setTransform(co*dp,si*dp,-si*dp,co*dp,x*dp,y*dp);c.drawImage(img,-w/2,-h,w,h);c.setTransform(dp,0,0,dp,0,0);}
+  reg('frozen',function(opts){
+  var f=make(opts,1.55),r=f.r,d=f.d,S=f.S,o=f.o,T=tex(),CR=T.cry;
+  var IMP=0.3,FL=0.64,SH=1.02,SQ=0.3,k,j;
+  var gy=r.top+r.height*0.8,cx=r.left+r.width*(d>0?0.6:0.4);
+  var Hmax=max(60*S,min(r.height*0.55,gy-r.top-40*S,560*S,r.width*0.72)),R=min(r.width*0.3,250*S);
+  var sx=o.x+d*30*S,sy=o.y-10*S,TL=rgb(TEAL),FR=rgb(FROST);
+  var cr=[],CA=[-0.42,-0.2,0,0.18,0.4],CH=[0.6,0.84,1,0.78,0.56];
+  for(k=0;k<5;k++)cr.push({x:cx+CA[k]*Hmax*0.42,y:gy+rnd(-3,5)*S,a:CA[k]*0.95+rnd(-0.04,0.04),h:Hmax*CH[k],w:Hmax*CH[k]*0.26,t0:IMP+Math.abs(CA[k])*0.08,img:CR.big[k%3],tip:true});
+  /* the wave: ahead to the far edge, behind back toward her */
+  [d,-d].forEach(function(sd){
+  var span=sd===d?Math.abs((d>0?r.left+r.width-24*S:r.left+24*S)-cx):Math.abs(cx-sx)*0.9;
+  var n=Math.round(span/(46*S));
+  for(var j=1;j<=n;j++){var u=j/n,h=Hmax*(0.46-0.3*u)*rnd(0.8,1.15);
+  cr.push({x:cx+sd*(Hmax*0.2+u*(span-Hmax*0.2)),y:gy+rnd(-8,14)*S,a:sd*(0.22+0.34*u)+rnd(-0.08,0.08),h:h,w:h*0.3,t0:IMP+0.03+u*0.2,img:CR.big[(j+1)%3],tip:h>Hmax*0.24});}
+  });
+  var bolt={x0:sx,y0:sy,x1:cx,y1:gy-12*S},BT=0.17,P2=[0,0],acc=0,gacc=0;
+  function tipOf(q,g,out){out[0]=q.x+sin(q.a)*q.h*g;out[1]=q.y-cos(q.a)*q.h*g;}
+  function boltAt(u,out){out[0]=lerp(bolt.x0,bolt.x1,u);out[1]=lerp(bolt.y0,bolt.y1,u)-r.height*0.12*4*u*(1-u);}
+  f.at(0,function(){glow(sx,sy,10*S,90*S,0.2,TEAL,0.8);});
+  cr.forEach(function(q,i){if(i<5)return;f.at(q.t0,function(){glow(q.x,q.y-8*S,20*S,90*S,0.2,TEAL,0.6,2.2);shards(q.x,q.y-6*S,3,-PI/2+q.a,0.9,180,420,16*S,0.6);});});
+  f.at(IMP,function(){
+  f.stop(75);f.kick(16);
+  glow(cx,gy-30*S,60*S,240*S,0.1,WHITE,0.5);
+  glow(cx,gy-Hmax*0.35,140*S,Hmax*1.6,0.5,TEAL,0.4,0.8);
+  glow(cx,gy,120*S,R*3.2,0.4,CRIM,0.22,3.2);
+  ring(cx,gy,14*S,R*1.5,0.55,TEAL,6*S,SQ);
+  ring(cx,gy,10*S,R*0.95,0.42,FROST,2.6*S,SQ,0,0.05);
+  sparks(cx,gy-10*S,44,-PI/2,PI*1.1,300,1150,0.55,'#e6fffb',2.2*S,900,1.4);
+  shards(cx,gy-20*S,22,-PI/2,PI*0.9,300,900,26*S,0.9);
+  fire(cx,gy-24*S,10,30*S,-260,60*S,170*S,0.55,'tfox',0.9);
+  fire(cx,gy-10*S,6,16*S,-180,50*S,120*S,0.45,'rfox',0.95);
+  smoke(cx,gy,10,R*0.5,280,-14,40*S,150*S,0.9,0.4,'frost',12);
+  });
+  f.at(FL,function(){
+  f.kick(6);
+  glow(cx,gy-Hmax*0.5,80*S,Hmax*1.2,0.3,TEAL,0.32,0.8);
+  for(var k=0;k<cr.length;k++){var q=cr[k];if(!q.tip)continue;tipOf(q,1,P2);fire(P2[0],P2[1],2,6*S,-200,30*S,(k<5?110:70)*S,0.42,'tfox',0.85);}
+  fire(cx,gy-14*S,5,20*S,-240,50*S,150*S,0.5,'rfox',0.9);
+  });
+  f.at(SH,function(){
+  f.kick(10);
+  glow(cx,gy-Hmax*0.4,100*S,Hmax*1.4,0.16,FROST,0.45);
+  ring(cx,gy-Hmax*0.35,20*S,Hmax*0.9,0.4,FROST,3*S,0.8);
+  for(var k=0;k<cr.length;k++){var q=cr[k],n=k<5?7:3;
+  for(var j=0;j<n;j++){var u=(j+0.5)/n;tipOf(q,u,P2);shards(P2[0],P2[1],2,-PI/2+q.a,PI*1.4,120,520,(k<5?22:15)*S,0.7);}
+  tipOf(q,0.6,P2);sparks(P2[0],P2[1],5,-PI/2,TAU,120,460,0.4,'#dffffa',1.6*S,300,2);
+  if(k<5)glow(P2[0],P2[1],30*S,140*S,0.22,TEAL,0.5);}
+  smoke(cx,gy-Hmax*0.3,12,Hmax*0.35,120,-30,50*S,170*S,1,0.42,'frost',26);
+  });
+  f.step=function(dt,t){
+  if(t<BT){gacc+=dt;while(gacc>0.012){gacc-=0.012;var a=Math.random()*TAU,rr=rnd(40,90)*S;
+  mote(sx+cos(a)*rr,sy+sin(a)*rr,-cos(a)*rr*8,-sin(a)*rr*8,0.11,Math.random()<0.35?'#ff7d90':'#bffff4',2.6*S);}}
+  if(t>IMP&&t<SH){acc+=dt;while(acc>0.035){acc-=0.035;
+  var q=cr[(Math.random()*cr.length)|0];if(q.tip&&t>q.t0+0.08){tipOf(q,1,P2);fire(P2[0],P2[1],1,4*S,-160,22*S,(cr.indexOf(q)<5?70:44)*S,0.32,'tfox',0.7);}
+  mote(cx+rnd(-0.5,0.5)*R,gy-rnd(0,30)*S,rnd(-30,30),-rnd(80,220)*S,rnd(0.4,0.8),Math.random()<0.5?'#ff5a72':'#ffb0b8',rnd(1.8,3.2)*S,-20);}}
+  if(t>SH&&t<SH+0.4){acc+=dt;while(acc>0.02){acc-=0.02;mote(cx+rnd(-1,1)*R*1.2,gy-rnd(0.1,1)*Hmax,rnd(-20,20),rnd(20,90),rnd(0.4,0.7),'#e8fffc',rnd(1.6,2.8)*S,60);}}
+  };
+  f.draw=function(c,t,pass){
+  var env=1-clamp((t-SH)/0.4),k,q,a;
+  if(!pass){ /* a cold shadow under the seal so the light reads on bright photos */
+  var sa=clamp(t/0.2)*env*0.4;if(sa<=0)return;
+  c.save();c.translate(cx,gy);c.scale(1,SQ);var sg=c.createRadialGradient(0,0,0,0,0,R*1.15);sg.addColorStop(0,'rgba(0,22,30,1)');sg.addColorStop(1,'rgba(0,22,30,0)');
+  c.fillStyle=sg;c.globalAlpha=sa;c.beginPath();c.arc(0,0,R*1.15,0,TAU);c.fill();c.restore();return;
+  }
+  /* the seal: rings draw on, a hexagram turns, ticks; it flares at the impact */
+  var pg=eo(t/0.28),fl=1+1.6*(1-clamp((t-IMP)/0.25))*(t>=IMP?1:0),rt=t*0.7*d;
+  if(env>0){
+  c.save();c.translate(cx,gy);c.scale(1,SQ);c.lineCap='round';
+  c.beginPath();c.arc(0,0,R,rt,rt+TAU*pg);c.strokeStyle=TL;c.lineWidth=7*S*fl;c.globalAlpha=0.5*env;c.stroke();
+  c.strokeStyle='#fff';c.lineWidth=2*S;c.globalAlpha=0.9*env;c.stroke();
+  c.beginPath();c.arc(0,0,R*0.8,-rt,-rt-TAU*pg,true);c.strokeStyle=TL;c.lineWidth=3*S*fl;c.globalAlpha=0.7*env;c.stroke();
+  c.beginPath();for(k=0;k<24;k++){a=k*TAU/24+rt*0.5;if(k/24>pg)break;c.moveTo(cos(a)*R*0.84,sin(a)*R*0.84);c.lineTo(cos(a)*R*(k%2?0.9:0.95),sin(a)*R*(k%2?0.9:0.95));}
+  c.strokeStyle=FR;c.lineWidth=2*S;c.globalAlpha=0.8*env;c.stroke();
+  for(j=0;j<2;j++){c.beginPath();for(k=0;k<=3;k++){a=-rt*1.4+j*PI/3+k*TAU/3;var rr=R*0.76*pg;if(k)c.lineTo(cos(a)*rr,sin(a)*rr);else c.moveTo(cos(a)*rr,sin(a)*rr);}
+  c.strokeStyle=j?'rgba(255,90,110,1)':TL;c.lineWidth=2.4*S*fl;c.globalAlpha=0.75*env*clamp(t/0.15);c.stroke();}
+  c.restore();
+  var cg=110*S*(0.6+0.4*pg)*fl;c.globalAlpha=0.5*env;c.drawImage(gl(TEAL),cx-cg*1.6,gy-cg*0.4,cg*3.2,cg*0.8);
+  }
+  /* the foxfire bolt from her hand to the seal */
+  if(t>=BT&&t<IMP+0.02){var n=16,u=clamp((t-BT)/(IMP-BT)),u0=max(0,u-0.4);
+  for(k=0;k<n;k++){boltAt(u0+(u-u0)*k/(n-1),P2);PX[k]=P2[0];PY[k]=P2[1];}
+  c.fillStyle=TL;c.globalAlpha=0.3;ribbon(c,n,18*S);c.fill();c.globalAlpha=0.8;ribbon(c,n,7*S);c.fill();
+  c.fillStyle='#fff';c.globalAlpha=1;ribbon(c,n,2.6*S);c.fill();
+  var bs=70*S;c.drawImage(gl(FROST),PX[n-1]-bs/2,PY[n-1]-bs/2,bs,bs);c.drawImage(T.rfox[((t*30)|0)%4],PX[n-1]-bs*0.3,PY[n-1]-bs*0.5,bs*0.6,bs*0.6);}
+  /* the gathering foxfire in her hand */
+  var ga=t<BT?ei(t/BT):1-clamp((t-BT)/0.15);if(ga>0){var gs=120*S*(0.4+ga);c.globalAlpha=ga*0.75;c.drawImage(gl(TEAL),sx-gs/2,sy-gs/2,gs,gs);c.drawImage(T.tfox[((t*30)|0)%5],sx-gs*0.22,sy-gs*0.36,gs*0.44,gs*0.44);}
+  /* red foxfire at the heart of the cluster */
+  if(t>=IMP&&env>0){var hs=(90+20*sin(t*37))*S*(1+0.5*(1-clamp((t-FL)/0.2))*(t>FL?1:0));
+  c.globalAlpha=0.55*env;c.drawImage(gl(CRIM),cx-hs*1.2,gy-hs*0.9,hs*2.4,hs*1.2);
+  c.globalAlpha=0.85*env;c.drawImage(T.rfox[((t*22)|0)%6],cx-hs*0.45,gy-hs*1.05,hs*0.9,hs*0.9);}
+  /* the crystals: pop up with a strong ease-out, flicker, flash white and vanish at the shatter */
+  var dp=E.dpr;
+  for(k=0;k<cr.length;k++){q=cr[k];var v=t-q.t0;if(v<0)continue;
+  var g=eo5(v/0.09),al=t<SH?0.92+0.08*sin(t*50+k):1-clamp((t-SH)/0.1);if(al<=0)continue;
+  var h=q.h*g,w=q.w*(0.7+0.3*g);
+  c.globalAlpha=al;crys(c,q.img,q.x,q.y,w,h,q.a,dp);
+  var wf=t>=SH-0.05?1-clamp((t-SH+0.05)/0.15):(1-clamp(v/0.12))*0.8;
+  if(wf>0){c.globalAlpha=wf*0.7;crys(c,q.img,q.x,q.y,w*1.12,h*1.03,q.a,dp);}
+  if(q.tip&&g>0.6&&t<SH){tipOf(q,g,P2);var ts=(k<5?42:28)*S*(1+0.12*sin(t*40+k));
+  c.globalAlpha=0.4*al;c.drawImage(gl(TEAL),P2[0]-ts,P2[1]-ts,ts*2,ts*2);
+  c.globalAlpha=0.9*al;c.drawImage(T.tfox[((t*24+k)|0)%5],P2[0]-ts*0.5,P2[1]-ts*0.9,ts,ts);}
+  }
+  c.globalAlpha=1;
   };
   return f;
   });
