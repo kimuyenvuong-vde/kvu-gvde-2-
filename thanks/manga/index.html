@@ -10,13 +10,19 @@
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Hina+Mincho&family=Dela+Gothic+One&family=Potta+One&display=swap" rel="stylesheet">
+<script>
+/* the reader (one page or one spread per screen, pages that turn) is switched on before first paint. If its script does not
+   come up within a few seconds, the class is taken away again and the page is the plain stacked scroll. */
+document.documentElement.classList.add('reader');
+setTimeout(function () { if (!window.mangaReady) document.documentElement.classList.remove('reader'); }, 4000);
+</script>
 <style>
 :root {
   color-scheme: dark;
   --bg: #131316; --line: #34343d; --tx: #ecebe6; --mut: #a6a39b;
   --paper: #F6F3EC; --ink: #191720; --red: #CC1C21;
   --ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* one page is 2:3. Phones: the full width. Desktop: as wide as a whole page fits the window, within 560 to 900 px */
+  /* stacked scroll: one page is 2:3. Phones: the full width. Desktop: as wide as a whole page fits the window, within 560 to 900 px */
   --pw: min(100%, 900px, max(560px, (100svh - 96px) * 0.6667));
 }
 * { box-sizing: border-box; }
@@ -24,16 +30,25 @@ html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--tx); font: 400 15px/1.5 var(--ui); overflow-x: hidden; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, p { margin: 0; }
 a { color: inherit; }
+button { font: inherit; color: inherit; }
 
 /* ---------- the shell: a small header, the pages, a small footer */
-.top, .foot { width: var(--pw); margin: 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px max(14px, env(safe-area-inset-left)) 16px; }
-.back { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-decoration: none; padding: 12px 0; display: inline-flex; gap: 8px; align-items: center; }
+.top, .foot { width: var(--pw); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px max(14px, env(safe-area-inset-left)) 10px; }
+.back { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-decoration: none; padding: 12px 0; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
 .back:hover, .back:focus-visible { color: var(--tx); }
-.back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
-.chap { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-align: right; }
+.back:focus-visible, .ctl:focus-visible, .act:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.chap { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-align: right; margin-left: auto; white-space: nowrap; }
 .chap span { color: var(--red); font: 400 13px/1 "Dela Gothic One", sans-serif; letter-spacing: .08em; margin-right: 8px; }
 main { width: var(--pw); margin: 0 auto; padding-bottom: 28px; }
 .foot { justify-content: center; padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+/* round quiet controls: sound in the header, previous and next in the reader's bar. Only the reader shows them */
+.ctl { display: none; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--mut); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+.ctl:hover { color: var(--tx); border-color: #55555f; }
+.ctl:disabled { opacity: .28; cursor: default; }
+.ctl svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.snd[aria-pressed="true"] .i-off, .snd[aria-pressed="false"] .i-on { display: none; }
+.snd[aria-pressed="true"] { color: var(--tx); }
+.bar { display: none; }
 
 /* ---------- a manga page: always paper, never themed. The space above a page is its timing (--gap) */
 .mpage { position: relative; width: 100%; margin-top: var(--gap, 28px); container-type: inline-size; background: var(--pp, #F6F3EC); color: var(--pi, #191720); overflow: hidden; overflow: clip; isolation: isolate; box-shadow: 0 1px 0 #0008, 0 18px 50px -18px #000c; }
@@ -48,12 +63,13 @@ main { width: var(--pw); margin: 0 auto; padding-bottom: 28px; }
 .pn svg.frame polygon { fill: none; stroke-linejoin: miter; }
 svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 12; }
 
-/* page-in: panels arrive one after the other, then the lettering. Without script, or with reduced motion, everything is simply there */
-.js .mpage .pn, .js .mpage .ov { opacity: 0; }
-.js .mpage.in .pn, .js .mpage.in .ov { opacity: 1; }
+/* stacked scroll (the fallback when the reader cannot run): panels arrive one after the other, then the lettering.
+   Without any script everything is simply there */
+.stack .mpage .pn, .stack .mpage .ov { opacity: 0; }
+.stack .mpage.in .pn, .stack .mpage.in .ov { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .mpage .pn { transition: opacity .28s ease-out; transition-delay: calc(var(--i, 0) * 90ms); }
-  .js .mpage .ov { transition: opacity .22s ease-out; transition-delay: calc(var(--n, 5) * 90ms + 120ms); }
+  .stack .mpage .pn { transition: opacity .28s ease-out; transition-delay: calc(var(--i, 0) * 90ms); }
+  .stack .mpage .ov { transition: opacity .22s ease-out; transition-delay: calc(var(--n, 5) * 90ms + 120ms); }
 }
 
 /* ---------- lettering: free floating serif narration with a soft paper glow. left/top is the centre of the block */
@@ -72,21 +88,77 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
 .khead b { font: 400 6.2cqw/1 "Dela Gothic One", sans-serif; letter-spacing: .02em; }
 .khead span { font: 600 2.5cqw/1.2 var(--ui); letter-spacing: .14em; text-transform: uppercase; text-align: right; }
 
-/* the end card */
-.endcard { container-type: inline-size; margin-top: 28px; background: #191720; color: #F6F3EC; aspect-ratio: 5/3; display: grid; place-items: center; position: relative; overflow: hidden; }
-.endcard::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #F6F3EC 22%, transparent 26%) 0 0/5px 5px; opacity: .1; -webkit-mask: linear-gradient(to top, #000, transparent 70%); mask: linear-gradient(to top, #000, transparent 70%); }
-.endcard div { position: relative; display: grid; gap: 3cqw; justify-items: center; text-align: center; padding: 0 6cqw; }
-.endcard .jp { font: 400 15cqw/1 "Potta One", "Dela Gothic One", sans-serif; letter-spacing: .06em; }
-.endcard .en { font: 600 3cqw/1.2 var(--ui); letter-spacing: .34em; text-transform: uppercase; }
-.endcard .nx { font: 400 3.4cqw/1.45 "Hina Mincho", "Be Vietnam Pro", serif; color: #cfccc3; letter-spacing: .02em; }
+/* the last page: the back of the book */
+.endpage { display: grid; place-items: center; }
+.endpage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #F6F3EC 22%, transparent 26%) 0 0/1.3cqw 1.3cqw; opacity: .1; -webkit-mask: linear-gradient(to top, #000, transparent 60%); mask: linear-gradient(to top, #000, transparent 60%); }
+.endin { position: relative; display: grid; gap: 3.4cqw; justify-items: center; text-align: center; padding: 0 7cqw; }
+.endin .jp { font: 400 17cqw/1 "Potta One", "Dela Gothic One", sans-serif; letter-spacing: .06em; }
+.endin .en { font: 600 3cqw/1.2 var(--ui); letter-spacing: .34em; text-transform: uppercase; }
+.endin .nx { font: 400 3.5cqw/1.5 "Hina Mincho", "Be Vietnam Pro", serif; color: #cfccc3; letter-spacing: .02em; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4cqw; margin-top: 5cqw; }
+.act { font: 600 max(11px, 2.3cqw)/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; color: #F6F3EC; border: 1px solid #F6F3EC55; border-radius: 999px; padding: 1.1em 1.5em; }
+.act:hover { border-color: #F6F3EC; }
+.act.red { background: var(--red); border-color: var(--red); }
 
-@media (max-width: 640px) { .top { padding-top: 10px; padding-bottom: 8px; } }
+@media (max-width: 640px) { .top { padding-top: 8px; padding-bottom: 6px; } .chap { letter-spacing: .1em; } }
+
+/* ================= the reader: a book on a dark table. One page per screen on phones, an open spread on wide screens ================= */
+html.reader, html.reader body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.reader body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; }
+html.reader .top { width: 100%; max-width: 1120px; }
+html.reader .foot { display: none; }
+html.reader .ctl { display: grid; }
+html.reader main { position: relative; width: 100%; margin: 0; padding: 0; overflow: hidden; overflow: clip; display: grid; place-items: center; perspective: 2200px; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; cursor: default; }
+html.reader main > .mpage { display: none; }   /* until the book is bound */
+html.reader .bar { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px 14px max(10px, env(safe-area-inset-bottom)); }
+.count { min-width: 9.5em; text-align: center; font: 600 12px/1 var(--ui); letter-spacing: .16em; color: var(--mut); font-variant-numeric: tabular-nums; }
+.count small { display: block; margin-top: 7px; font: 400 11px/1 var(--ui); letter-spacing: .06em; color: #77746d; transition: opacity .4s ease; }
+.count small.gone { opacity: 0; }
+.book { position: relative; transform-style: preserve-3d; }
+@media (prefers-reduced-motion: no-preference) { .book.spread { transition: transform .52s cubic-bezier(.4, 0, .2, 1); } }
+.sheet { position: absolute; top: 0; left: 0; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.book.spread .sheet { left: 50%; }
+.book.single .sheet { width: 100%; }
+.face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: #ECE8DF; }
+.face.verso { transform: rotateY(180deg); }
+.face .mpage { margin: 0; box-shadow: none; width: 100%; height: 100%; }
+.face img { pointer-events: none; -webkit-user-drag: none; }
+/* the spine: every page darkens a little toward the fold */
+.face::before { content: ""; position: absolute; inset: 0; z-index: 45; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(0 0 0 / .08) 3.5%, transparent 9%); }
+.face.verso::before { background: linear-gradient(270deg, rgb(0 0 0 / .3), rgb(0 0 0 / .08) 3.5%, transparent 9%); }
+/* while a page turns: the light that runs over its curl, and the shadow it throws on the page below (both only change transform and opacity) */
+.sheen, .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.sheen { z-index: 50; background: linear-gradient(90deg, rgb(0 0 0 / .34) 0%, rgb(0 0 0 / .1) 22%, transparent 44%, rgb(255 255 255 / .5) 72%, rgb(255 255 255 / .12) 86%, rgb(0 0 0 / .22) 100%); }
+.verso > .sheen { background: linear-gradient(270deg, rgb(0 0 0 / .34) 0%, rgb(0 0 0 / .1) 22%, transparent 44%, rgb(255 255 255 / .5) 72%, rgb(255 255 255 / .12) 86%, rgb(0 0 0 / .22) 100%); }
+.shade { z-index: 48; transform-origin: 0 50%; background: linear-gradient(90deg, rgb(0 0 0 / .66), rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .26) 80%, transparent); }
+.verso > .shade { transform-origin: 100% 50%; background: linear-gradient(270deg, rgb(0 0 0 / .66), rgb(0 0 0 / .5) 55%, rgb(0 0 0 / .26) 80%, transparent); }
+/* the block of pages still to come (right) and already read (left), and the shadow of the book on the table */
+.edge { position: absolute; top: .7%; bottom: .7%; width: 9px; pointer-events: none; background: repeating-linear-gradient(90deg, #e4e0d6 0 1px, #9c988e 1px 2px); transform: translateZ(-3px) scaleX(var(--k, 1)); }
+.edge.r { left: 100%; transform-origin: 0 50%; border-radius: 0 2px 2px 0; }
+.edge.l { right: 100%; transform-origin: 100% 50%; border-radius: 2px 0 0 2px; }
+.book.single .edge.l { display: none; }
+.under { position: absolute; top: 0; bottom: 0; width: 50%; background: #ECE8DF; box-shadow: 0 24px 60px -18px #000, 0 2px 0 #0009; transform: translateZ(-4px); pointer-events: none; }
+.under.l { left: 0; } .under.r { left: 50%; }
+.book.single .under.r { left: 0; width: 100%; } .book.single .under.l, .book:not(.has-l) .under.l, .book:not(.has-r) .under.r { display: none; }
+/* a page that becomes current: its panels are already there, the lettering settles in and the focus lines snap toward their point */
+html.reader .mpage .ov { opacity: 0; }
+html.reader .mpage.in .ov { opacity: 1; }
+html.reader .mpage canvas.fx { opacity: 0; transform: scale(1.4); }
+html.reader .mpage.in canvas.fx { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.reader .mpage.in .ov { transition: opacity .4s ease-out .06s; }
+  html.reader .mpage.in canvas.fx { transition: opacity .2s ease-out .05s, transform .5s cubic-bezier(.16, 1, .3, 1) .05s; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
 <header class="top">
   <a class="back" href="../photos/#tea"><span aria-hidden="true">&larr;</span> Photos</a>
   <p class="chap"><span lang="ja">第1話</span>The Tea Ceremony</p>
+  <button class="ctl snd" id="snd" type="button" aria-pressed="true" aria-label="Sound" title="Sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path class="i-on" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/><path class="i-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+  </button>
 </header>
 
 <main>
@@ -119,9 +191,9 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
     <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(4 24) rotate(10) scale(0.22)" fill="#fff" stroke="#CC1C21" stroke-width="1.273" stroke-linejoin="round"/>
     <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(58 30) rotate(0) scale(0.16)" fill="#fff" stroke="#CC1C21" stroke-width="1.75" stroke-linejoin="round"/>
   </svg>
-  <div class="title ov"><span class="jp" lang="ja">第1話</span><span class="ch">Chapter 1</span><h1 class="big">The tea cere&shy;mony</h1><span class="sub">In which I try to look calm. Results vary.</span></div>
-  <p class="nar ov inv" style="left:14%;top:54.667%">Kiara: calm.<br>Me: loading...</p>
-  <p class="nar ov inv" style="left:43.5%;top:75.2%;font-size:2.8cqw">Everything was ready.<br>Except my heart rate.</p>
+  <div class="title ov"><span class="jp" lang="ja">第1話</span><span class="ch">Chapter 1</span><h1 class="big">The tea cere&shy;mony</h1><span class="sub">In which I bring gifts and<br>leave with a bigger family.</span></div>
+  <p class="nar ov inv" style="left:14%;top:54.667%">Kiara: radiant.<br>Me: ready.</p>
+  <p class="nar ov inv" style="left:41%;top:75.2%;font-size:2.8cqw">Everything was ready.<br>So was I.</p>
 </section>
 
 <section class="mpage" id="p2" aria-label="Page 2: The morning" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:5;--gap:28px">
@@ -148,7 +220,7 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
   <p class="nar ov" style="left:17%;top:5.333%">Before the tea,<br>the waiting.</p>
   <p class="nar ov" style="left:76%;top:26.333%;font-size:2.7cqw">Even the statues<br>had dressed up.</p>
   <p class="nar ov" style="left:15.5%;top:51.333%;font-size:2.8cqw">Kiara, a few minutes<br>before everything.</p>
-  <p class="nar ov" style="left:68%;top:93%;font-size:2.7cqw">The first photos of the day.<br>Nobody was nervous yet.<br>Except one.</p>
+  <p class="nar ov" style="left:68%;top:93%;font-size:2.7cqw">The first photos of the day.<br>Everyone looked good.<br>We knew it, too.</p>
 </section>
 
 <section class="mpage" id="p3" aria-label="Page 3: The procession" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:7;--gap:28px">
@@ -180,12 +252,12 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
     <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/A7.jpg" width="216" height="204" loading="lazy" decoding="async" alt="Close on the groom, concentrating."></div>
     <svg class="frame" viewBox="78 25 19 18" preserveAspectRatio="none" aria-hidden="true"><polygon points="78,25 97,25 97,43 78,43" stroke="#F6F3EC" stroke-width="2.26"/><polygon points="78,25 97,25 97,43 78,43" stroke="#191720" stroke-width="0.56"/></svg>
   </div>
-  <p class="nar ov inv" style="left:55%;top:4.4%;font-size:2.8cqw">The plan: walk in,<br>carry flowers,<br>do not trip.</p>
-  <p class="nar ov inv" style="left:26%;top:30.667%;font-size:2.8cqw">It is just tea.<br>It is just tea.</p>
-  <p class="nar ov" style="left:17.5%;top:53.333%">So I smiled.<br>I had practised<br>that part.</p>
+  <p class="nar ov inv" style="left:55%;top:4.4%;font-size:2.8cqw">The plan: walk in,<br>carry flowers,<br>look good doing it.</p>
+  <p class="nar ov inv" style="left:26%;top:30.667%;font-size:2.8cqw">Flowers: check.<br>Friends: check.</p>
+  <p class="nar ov" style="left:17.5%;top:53.333%">So I walked in<br>smiling. That part<br>was easy.</p>
   <p class="nar ov" style="left:62%;top:53.333%">Final boss:<br>her whole family,<br>in one room.</p>
-  <p class="nar ov" style="left:31.5%;top:82.267%;font-size:2.7cqw">Everyone carried something.<br>I carried the nerves.</p>
-  <p class="nar ov" style="left:77.2%;top:94%;font-size:2.6cqw">Then the room went quiet.<br>Even me.</p>
+  <p class="nar ov" style="left:31.5%;top:82.267%;font-size:2.7cqw">Good thing I came prepared.<br>And I brought backup.</p>
+  <p class="nar ov" style="left:77.2%;top:94%;font-size:2.6cqw">Then the room went quiet.<br>Time to do this properly.</p>
 </section>
 
 <section class="mpage" id="p4" aria-label="Page 4: The gifts and the incense" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:6;--gap:28px">
@@ -214,8 +286,8 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
     <svg class="frame" viewBox="61.4 101.4 33.6 29.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="61.4,101.4 95,101.4 95,131 61.4,131" stroke="#191720" stroke-width="0.56"/></svg>
   </div>
   <p class="nar ov" style="left:15%;top:22.333%;font-size:2.7cqw">Tray by tray,<br>from my side<br>to hers.</p>
-  <p class="nar ov" style="left:80%;top:24%;font-size:2.6cqw">Nothing dropped.<br>Small victory.</p>
-  <p class="nar ov inv" style="left:80%;top:60%">Hands together.<br>For once I had<br>nothing clever to say.</p>
+  <p class="nar ov" style="left:80%;top:24%;font-size:2.6cqw">Nothing dropped.<br>As planned.</p>
+  <p class="nar ov inv" style="left:80%;top:60%">Hands together.<br>Some moments need<br>no clever line.</p>
   <p class="nar ov inv" style="left:44%;top:92%;font-size:2.8cqw">Incense, for the ones<br>who could not be<br>in the room.</p>
   <p class="nar ov" style="left:78%;top:92.333%;font-size:2.8cqw">I think they were<br>there anyway.</p>
 </section>
@@ -263,7 +335,7 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
     <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(76 96) rotate(0) scale(0.14)" fill="#fff" stroke="#402B36" stroke-width="2" stroke-linejoin="round"/>
   </svg>
   <p class="nar ov" style="left:46%;top:26.333%">The first cup<br>is not for us.<br>It is for everyone<br>who came before.</p>
-  <p class="nar ov" style="left:79%;top:46%">I told myself:<br>do not cry yet.<br>It mostly worked.</p>
+  <p class="nar ov" style="left:79%;top:46%">Look at her.<br>I certainly did.</p>
   <p class="nar ov" style="left:87%;top:58.667%">I had a few words<br>prepared...</p>
   <p class="nar ov" style="left:41%;top:85.533%">...they lost to one hug.</p>
   <p class="nar ov" style="left:31%;top:93.667%;font-size:2.6cqw">Two families, one pot of tea.<br>Somehow that was enough.</p>
@@ -296,13 +368,13 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
   </div>
   <p class="nar ov inv" style="left:20%;top:20.667%;font-size:2.6cqw">The elders had words<br>for us. I kept every one.</p>
   <p class="nar ov" style="left:84%;top:4%;font-size:2.8cqw">Then it was<br>my turn to pour.</p>
-  <p class="nar ov" style="left:78%;top:50.667%;font-size:2.7cqw">Both hands. Eyes down.<br>Spill nothing on<br>anyone important.</p>
-  <p class="nar ov inv" style="left:19.5%;top:57.667%;font-size:2.6cqw">I bowed lower than<br>I ever have. It felt right.</p>
+  <p class="nar ov" style="left:78%;top:50.667%;font-size:2.7cqw">Both hands. Steady.<br>Not a drop wasted.</p>
+  <p class="nar ov inv" style="left:19.5%;top:57.667%;font-size:2.6cqw">I bowed lower than<br>I ever have. Gladly.</p>
   <p class="nar ov" style="left:24%;top:93.333%;font-size:2.7cqw">Cup after cup,<br>the room got warmer.</p>
   <p class="nar ov" style="left:75%;top:91.333%">Some cups went down<br>faster than others.</p>
 </section>
 
-<section class="mpage" id="p7" aria-label="Page 7: Just us" data-ink="#402B36" style="aspect-ratio:100/150;--pp:#FDF8F4;--pi:#402B36;--n:1;--gap:72px">
+<section class="mpage" id="p7" aria-label="Page 7: Just us" data-ink="#402B36" data-thump style="aspect-ratio:100/150;--pp:#FDF8F4;--pi:#402B36;--n:1;--gap:72px">
   <div class="pn" style="left:-1%;top:-0.667%;width:102%;height:101.333%;z-index:1;--i:0">
     <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/S1.jpg" width="1202" height="1792" loading="lazy" decoding="async" alt="The couple stand forehead to forehead, smiling, the bouquet between them."></div>
   </div>
@@ -374,43 +446,53 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
   </div>
   <p class="nar ov inv" style="left:15%;top:41.333%;font-size:2.8cqw">Outside,<br>the afternoon<br>was waiting.</p>
   <p class="nar ov" style="left:82%;top:6.333%;font-size:2.8cqw">Glasses up.<br>Salute.</p>
-  <p class="nar ov" style="left:78%;top:43.667%;font-size:2.6cqw">Cake. Finally a ritual<br>I had trained for.</p>
+  <p class="nar ov" style="left:78%;top:43.667%;font-size:2.6cqw">Cake. A ritual I have<br>always been good at.</p>
   <p class="nar ov" style="left:22.5%;top:87.333%">The light went soft.<br>Nobody was in a hurry<br>to go home.</p>
-  <p class="nar ov" style="left:80%;top:95.333%;font-size:2.8cqw">Somewhere along the way<br>I stopped being nervous.</p>
+  <p class="nar ov" style="left:80%;top:95.333%;font-size:2.8cqw">One week married.<br>Still my best decision.</p>
 </section>
 
-<section class="mpage" id="p10" aria-label="Page 10: Omake: the group photo" data-ink="#191720" style="aspect-ratio:100/232;--pp:#F6F3EC;--pi:#191720;--n:4;--gap:72px">
-  <div class="pn" style="left:6%;top:7.759%;width:88%;height:21.552%;z-index:1;--i:0">
-    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K1.jpg" width="936" height="532" loading="lazy" decoding="async" alt="The group tries to hold still for a photo."></div>
-    <svg class="frame" viewBox="6 18 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,18 94,18 94,68 6,68" stroke="#191720" stroke-width="0.56"/></svg>
+<section class="mpage" id="p10" aria-label="Page 10: Omake: the group photo" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:2;--gap:72px">
+  <div class="pn" style="left:6%;top:12.667%;width:88%;height:40%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K1.jpg" width="936" height="638" loading="lazy" decoding="async" alt="The group tries to hold still for a photo."></div>
+    <svg class="frame" viewBox="6 19 88 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,19 94,19 94,79 6,79" stroke="#191720" stroke-width="0.56"/></svg>
   </div>
-  <div class="pn" style="left:6%;top:30.431%;width:88%;height:21.552%;z-index:1;--i:1">
-    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K2.jpg" width="972" height="552" loading="lazy" decoding="async" alt="Everyone bursts out laughing."></div>
-    <svg class="frame" viewBox="6 70.6 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,70.6 94,70.6 94,120.6 6,120.6" stroke="#191720" stroke-width="0.56"/></svg>
-  </div>
-  <div class="pn" style="left:6%;top:53.103%;width:88%;height:21.552%;z-index:1;--i:2">
-    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K3.jpg" width="1056" height="600" loading="lazy" decoding="async" alt="Cheering outside, arms in the air."><canvas class="fx" data-fx='[{"type":"radiate","cx":0.62,"cy":0.75,"inner":0.62,"n":70,"seed":11}]' aria-hidden="true"></canvas></div>
-    <svg class="frame" viewBox="6 123.2 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,123.2 94,123.2 94,173.2 6,173.2" stroke="#191720" stroke-width="0.56"/></svg>
-  </div>
-  <div class="pn" style="left:6%;top:75.776%;width:88%;height:21.552%;z-index:1;--i:3">
-    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K4.jpg" width="1056" height="600" loading="lazy" decoding="async" alt="A toast under the tent."></div>
-    <svg class="frame" viewBox="6 175.8 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,175.8 94,175.8 94,225.8 6,225.8" stroke="#191720" stroke-width="0.56"/></svg>
+  <div class="pn" style="left:6%;top:54.667%;width:88%;height:40%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K2.jpg" width="972" height="662" loading="lazy" decoding="async" alt="Everyone bursts out laughing."></div>
+    <svg class="frame" viewBox="6 82 88 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,82 94,82 94,142 6,142" stroke="#191720" stroke-width="0.56"/></svg>
   </div>
   <div class="khead ov"><b>OMAKE</b><span>4-koma<br>The group photo</span></div>
-  <p class="nar ov" style="left:27%;top:27.155%;font-size:2.8cqw">The brief:<br>one serious photo.</p>
-  <p class="nar ov" style="left:66%;top:33.405%;font-size:2.8cqw">We held it<br>for about<br>three seconds.</p>
-  <p class="nar ov" style="left:58%;top:78.233%">So we toasted instead.</p>
-  <p class="nar ov" style="left:50%;top:98.707%;font-size:2.6cqw">Nobody got the serious photo. Nobody minded.</p>
+  <p class="nar ov" style="left:27%;top:48.667%;font-size:2.8cqw">The brief:<br>one serious photo.</p>
+  <p class="nar ov" style="left:66%;top:60.333%;font-size:2.8cqw">We held it<br>for about<br>three seconds.</p>
 </section>
 
-<section class="endcard" aria-label="To be continued">
-  <div>
+<section class="mpage" id="p11" aria-label="Page 11: Omake: the toast" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:2;--gap:28px">
+  <div class="pn" style="left:6%;top:5.333%;width:88%;height:40%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K3.jpg" width="1056" height="720" loading="lazy" decoding="async" alt="Cheering outside, arms in the air."><canvas class="fx" data-fx='[{"type":"radiate","cx":0.62,"cy":0.75,"inner":0.62,"n":70,"seed":11}]' aria-hidden="true"></canvas></div>
+    <svg class="frame" viewBox="6 8 88 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,8 94,8 94,68 6,68" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:6%;top:47.333%;width:88%;height:40%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K4.jpg" width="1056" height="720" loading="lazy" decoding="async" alt="A toast under the tent."></div>
+    <svg class="frame" viewBox="6 71 88 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,71 94,71 94,131 6,131" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov" style="left:58%;top:51.867%">So we toasted instead.</p>
+  <p class="nar ov" style="left:50%;top:93%;font-size:2.7cqw">Nobody got the serious photo.<br>Nobody minded.</p>
+</section>
+
+<section class="mpage endpage" id="p12" aria-label="Page 12: To be continued" data-thump style="aspect-ratio:100/150;--pp:#191720;--pi:#F6F3EC;--gap:28px">
+  <div class="endin">
     <span class="jp" lang="ja">つづく</span>
     <span class="en">To be continued</span>
     <span class="nx">Next chapter: the wedding day.<br>It happened first. Good stories jump around.</span>
+    <p class="acts"><a class="act red" href="#p1">Read again</a><a class="act" href="../photos/#tea">Back to the photos</a></p>
   </div>
 </section>
 </main>
+
+<nav class="bar" aria-label="Pages">
+  <button class="ctl" id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+  <p class="count"><span id="count" aria-live="polite"></span><small id="hint">Swipe or tap the edge to turn</small></p>
+  <button class="ctl" id="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+</nav>
 
 <footer class="foot">
   <a class="back" href="../photos/#tea"><span aria-hidden="true">&larr;</span> Back to the photos</a>
@@ -418,9 +500,13 @@ svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-even
 
 <script>
 "use strict";
-document.documentElement.classList.add('js');
+(function () {
+const root = document.documentElement;
+const $ = s => document.querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const store = { get(s, k) { try { return window[s].getItem(k); } catch (_) { return null; } }, set(s, k, v) { try { window[s].setItem(k, v); } catch (_) {} } };
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
 
 // paper grain: one small tile, multiplied over each whole page so the paper is continuous across the gutters
 (function () {
@@ -451,14 +537,232 @@ if ('ResizeObserver' in window) {
   $$('canvas.fx').forEach(c => { try { ro.observe(c, { box: 'device-pixel-content-box' }); } catch (_) { ro.observe(c); } });
 }
 
-// page-in: a page is revealed once, when it scrolls into view; a light tick on Android phones after the first touch
-const pages = $$('.mpage');
-if ('IntersectionObserver' in window) {
-  let first = true;
-  const tick = () => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(8); } catch (_) {} };
-  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); if (!first) tick(); first = false; }), { threshold: 0.12 });
+const pages = $$('main > .mpage');
+
+// ---------- the fallback: the stacked scroll, each page revealed once when it scrolls into view
+function stacked() {
+  root.classList.remove('reader');
+  if (!('IntersectionObserver' in window)) return;
+  root.classList.add('stack');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
   pages.forEach(p => io.observe(p));
-} else pages.forEach(p => p.classList.add('in'));
+}
+
+// ---------- sound and touch: a paper swish made from filtered noise, nothing is downloaded. The audio context is only made
+// inside the first tap, swipe, click or key press (never before the browser counts it as a gesture), and only while sound is on
+const Sound = (function () {
+  let on = store.get('localStorage', 'mangaSound') !== '0', ctx = null, noise = null, out = null;
+  const btn = $('#snd');
+  const paint = () => { btn.setAttribute('aria-pressed', String(on)); btn.title = on ? 'Sound on' : 'Sound off'; };
+  function wake() {
+    if (!on || (navigator.userActivation && !navigator.userActivation.isActive)) return;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (_) { ctx = null; }
+  }
+  ['pointerup', 'mousedown', 'keydown', 'touchend', 'click'].forEach(ev => addEventListener(ev, wake, { capture: true, passive: true }));
+  function burst(t, dur, peak, attack, filters, rate) {
+    const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true; src.playbackRate.value = rate;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = src; filters.forEach(f => { node.connect(f); node = f; }); node.connect(g); g.connect(out);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+  // one page: a swish that brightens as the sheet comes over, then a small flick as it lands. Slightly different every time
+  function turn() {
+    if (!on || !ctx) return;
+    if (ctx.state !== 'running') { try { ctx.resume().then(() => { if (ctx.state === 'running') turn(); }).catch(() => {}); } catch (_) {} return; }
+    try {
+      const t = ctx.currentTime + 0.01, r = Math.random, d = 0.26 + r() * 0.12;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6 + r() * 0.4;
+      bp.frequency.setValueAtTime(800 + r() * 600, t); bp.frequency.exponentialRampToValueAtTime(3000 + r() * 1800, t + d);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450;
+      burst(t, d + 0.1, 0.1 + r() * 0.05, 0.05 + r() * 0.04, [bp, hp], 0.85 + r() * 0.4);
+      const fl = ctx.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = 2200 + r() * 1200;
+      burst(t + d - 0.03 + r() * 0.04, 0.05 + r() * 0.03, 0.07 + r() * 0.04, 0.004, [fl], 1 + r() * 0.3);
+    } catch (_) {}
+  }
+  // the splash page and the back of the book land with a very soft thump
+  function thump() {
+    if (!on || !ctx || ctx.state !== 'running') return;
+    try {
+      const t = ctx.currentTime + 0.3, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.18);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.13, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3);
+    } catch (_) {}
+  }
+  btn.addEventListener('click', () => { on = !on; store.set('localStorage', 'mangaSound', on ? '1' : '0'); paint(); if (on) { wake(); turn(); } });
+  paint();
+  return { turn, thump };
+})();
+// a light tick in the hand. Android: vibrate. iOS has no vibrate, but ticks when a hidden switch is clicked inside a real tap
+const tick = (function () {
+  const canVib = typeof navigator.vibrate === 'function';
+  const ios = !canVib && 'ontouchend' in document && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
+  let sw = null, last = 0;
+  addEventListener('click', e => { if (sw && sw.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  return function (inTap) {
+    try {
+      if (RM.matches || !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;
+      const now = performance.now(); if (now - last < 70) return; last = now;
+      if (canVib) navigator.vibrate(8);
+      else if (ios && inTap) {
+        if (!sw) { sw = document.createElement('label'); sw.setAttribute('aria-hidden', 'true'); sw.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+          const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; sw.appendChild(i); document.body.appendChild(sw); }
+        sw.click();
+      }
+    } catch (_) {}
+  };
+})();
+
+// ---------- the reader. The pages are bound into sheets that turn around the spine like a Western book: the next page waits
+// on the right and flips to the left. Phones: one page per sheet. Wide screens: a page on each side of a sheet, an open spread
+// (the title page alone as the cover, the last page alone as the back).
+function reader() {
+  const stage = $('main'), N = pages.length;
+  if (!N || !root.classList.contains('reader') || typeof requestAnimationFrame !== 'function') return false;
+  const book = document.createElement('div'); book.className = 'book';
+  const count = $('#count'), hint = $('#hint'), bPrev = $('#prev'), bNext = $('#next');
+  const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
+  pages.forEach((p, i) => { p.dataset.p = i + 1; p.removeAttribute('id'); });   // no element ids: a #pN link must never scroll anything
+  let mode = '', sheets = [], S = 0, t = 0, pw = 0, anim = null, lastThump = -1;
+  const maxT = () => mode === 'single' ? S - 1 : S;
+  const toT = i => mode === 'single' ? i : Math.ceil(i / 2);
+  const shown = () => mode === 'single' ? [t] : [2 * t - 1, 2 * t].filter(i => i >= 0 && i < N);
+  const angle = () => mode === 'single' ? 112 : 180;
+
+  function bind(m) {
+    mode = m; pages.forEach(p => p.remove()); book.textContent = ''; book.className = 'book ' + m; sheets = [];
+    S = m === 'single' ? N : Math.ceil(N / 2);
+    const face = (side, page) => { const f = mk('div', 'face ' + side); if (page) f.appendChild(page); f.appendChild(mk('i', 'shade')); f.appendChild(mk('i', 'sheen')); return f; };
+    book.appendChild(mk('i', 'under l')); book.appendChild(mk('i', 'under r')); book.appendChild(mk('i', 'edge l')); book.appendChild(mk('i', 'edge r'));
+    for (let i = 0; i < S; i++) {
+      const s = mk('div', 'sheet'); s.front = face('recto', m === 'single' ? pages[i] : pages[2 * i]); s.back = face('verso', m === 'single' ? null : pages[2 * i + 1]);
+      s.appendChild(s.front); s.appendChild(s.back); sheets.push(s); book.appendChild(s);
+    }
+  }
+  function size() {
+    const W = stage.clientWidth, H = stage.clientHeight, m = W >= 900 && W > H * 1.15 ? 'spread' : 'single', cur = mode ? shown()[0] : -1;
+    if (m !== mode) { if (anim) anim.end(); bind(m); if (cur >= 0) t = Math.min(maxT(), toT(cur)); }
+    pw = Math.max(120, Math.floor(m === 'single' ? Math.min(W - 16, (H - 10) / 1.5) : Math.min((W - 56) / 2, (H - 20) / 1.5)));
+    book.style.width = (m === 'single' ? pw : pw * 2) + 'px'; book.style.height = Math.round(pw * 1.5) + 'px';
+    stage.style.perspective = Math.round(pw * (m === 'single' ? 3.6 : 4.4)) + 'px';
+  }
+  // one sheet at turn amount p (0 = lying on the right, 1 = turned over), with its light and the shadow it throws
+  function pose(i, p, lift) {
+    const s = sheets[i], a = angle() * p, rad = a * Math.PI / 180, c = Math.cos(rad), glow = Math.sin(Math.min(Math.PI, rad)) * 0.95;
+    s.style.transform = 'translateZ(' + lift + 'px) rotateY(' + (-a).toFixed(2) + 'deg)';
+    if (mode === 'single') s.style.opacity = p > 0.8 ? ((1 - p) / 0.2).toFixed(3) : '';
+    s.front.lastChild.style.opacity = a < 90 ? glow.toFixed(3) : 0; s.back.lastChild.style.opacity = a >= 90 ? glow.toFixed(3) : 0;
+    const r = sheets[i + 1], l = mode === 'spread' ? sheets[i - 1] : null;
+    if (r) { const sh = r.front.children[r.front.children.length - 2]; sh.style.opacity = a < 90 ? (Math.min(1, a / 10) * (0.3 + 0.7 * c)).toFixed(3) : 0; sh.style.transform = 'scaleX(' + Math.min(1, Math.max(0, c) + 0.3).toFixed(4) + ')'; }
+    if (l) { const sh = l.back.children[l.back.children.length - 2]; sh.style.opacity = a > 90 ? (Math.min(1, (180 - a) / 10) * (0.3 - 0.7 * c)).toFixed(3) : 0; sh.style.transform = 'scaleX(' + Math.min(1, Math.max(0, -c) + 0.3).toFixed(4) + ')'; }
+  }
+  // everything at rest for the current t: which sheets exist on screen, which pages are current, the counter, the address
+  function rest(quiet) {
+    sheets.forEach((s, i) => {
+      const turned = i < t, d = turned ? t - 1 - i : i - t;
+      s.style.display = d <= 1 && !(turned && mode === 'single') ? '' : 'none'; s.style.zIndex = 10 - d;
+      pose(i, turned ? 1 : 0, -d * 0.6);
+    });
+    const vis = shown();
+    pages.forEach((p, i) => { const on = vis.indexOf(i) >= 0; p.classList.toggle('in', on); if (on) { p.removeAttribute('inert'); p.removeAttribute('aria-hidden'); } else { p.setAttribute('inert', ''); p.setAttribute('aria-hidden', 'true'); } });
+    book.classList.toggle('has-l', mode === 'spread' && t > 0); book.classList.toggle('has-r', mode === 'single' || t < S);
+    centre(t); hint.textContent = mode === 'single' ? 'Swipe or tap the edge to turn' : 'Click a page or use the arrow keys';
+    book.querySelector('.edge.r').style.setProperty('--k', ((maxT() - t) / Math.max(1, maxT())).toFixed(3)); book.querySelector('.edge.l').style.setProperty('--k', (t / S).toFixed(3));
+    count.textContent = vis.map(i => i + 1).join(' · ') + ' / ' + N;
+    bPrev.disabled = t <= 0; bNext.disabled = t >= maxT();
+    load(vis[0] - 2, vis[vis.length - 1] + (mode === 'single' ? 2 : 4));
+    if (!quiet) { store.set('sessionStorage', 'mangaPage', String(vis[0] + 1)); try { history.replaceState(null, '', '#p' + (vis[0] + 1)); } catch (_) {} }
+    const th = vis.find(i => pages[i].hasAttribute('data-thump'));
+    if (th != null && th !== lastThump && !quiet) Sound.thump(); lastThump = th == null ? -1 : th;
+  }
+  // the closed book (cover or back) lies in the middle of the table, the open book has its spine there
+  function centre(tt) { book.style.transform = mode === 'spread' ? 'translateX(' + (tt === 0 ? -pw / 2 : tt === S ? pw / 2 : 0) + 'px)' : ''; }
+  // the pages around the current one are fetched and decoded ahead, so a turn never uncovers an empty panel
+  function load(a, b) {
+    for (let i = Math.max(0, a); i <= Math.min(N - 1, b); i++) $$('img', pages[i]).forEach(im => { if (im.loading !== 'eager') { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); } });
+  }
+  // turn sheet i from turn amount `from` to 0 or 1
+  function run(i, from, to, ease) {
+    const dur = Math.max(180, 560 * Math.abs(to - from)), t0 = performance.now(); let raf = 0;
+    const done = () => { cancelAnimationFrame(raf); anim = null; t = to === 1 ? i + 1 : i; rest(); };
+    const step = now => { const k = Math.min(1, (now - t0) / dur); pose(i, from + (to - from) * ease(k), 3); if (k < 1) raf = requestAnimationFrame(step); else done(); };
+    anim = { end: done }; raf = requestAnimationFrame(step);
+  }
+  const inOut = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, outQ = k => 1 - (1 - k) * (1 - k);
+  function lift(i) { [i - 1, i, i + 1].forEach(j => { if (sheets[j]) sheets[j].style.display = ''; }); sheets[i].style.zIndex = 20; }
+  function fade() { try { book.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); } catch (_) {} }
+  function go(dir, inTap) {
+    if (anim) anim.end();
+    if (dir > 0 ? t >= maxT() : t <= 0) return false;
+    hint.classList.add('gone'); Sound.turn(); tick(inTap);
+    if (RM.matches) { t += dir; rest(); fade(); return true; }
+    const i = dir > 0 ? t : t - 1; lift(i); centre(t + dir); run(i, dir > 0 ? 0 : 1, dir > 0 ? 1 : 0, inOut); return true;
+  }
+  function jump(i, quiet) { if (anim) anim.end(); const nt = Math.max(0, Math.min(maxT(), toT(Math.max(0, Math.min(N - 1, i))))); if (nt === t && !quiet) return; t = nt; rest(quiet); if (!quiet) fade(); }
+
+  // a finger or the mouse: a drag takes the page along, a tap or click on the right or left side turns it
+  let drag = null;
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button > 0 || e.target.closest('a, button')) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now(), on: false, i: -1, dir: 0, p: 0, lx: e.clientX, lt: performance.now(), v: 0 };
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2 || RM.matches) return;
+      if (anim) anim.end();
+      const dir = dx < 0 ? 1 : -1; if (dir > 0 ? t >= maxT() : t <= 0) { drag = null; return; }
+      drag.on = true; drag.dir = dir; drag.i = dir > 0 ? t : t - 1; drag.x = e.clientX; lift(drag.i);
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    const span = pw * (mode === 'single' ? 0.85 : 1.5), d = (e.clientX - drag.x) / span, now = performance.now();
+    drag.p = Math.max(0, Math.min(1, drag.dir > 0 ? -d : 1 - d)); drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
+    pose(drag.i, drag.p, 3);
+  });
+  const drop = e => {
+    if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null;
+    if (g.on) {
+      const fwd = g.dir > 0 ? (g.p > 0.3 || g.v < -0.45) : !(g.p < 0.7 || g.v > 0.45), to = e.type === 'pointercancel' ? (g.dir > 0 ? 0 : 1) : (fwd ? 1 : 0);
+      if (to === (g.dir > 0 ? 1 : 0)) { hint.classList.add('gone'); Sound.turn(); tick(false); centre(g.i + to); }
+      run(g.i, g.p, to, outQ); return;
+    }
+    if (e.type === 'pointercancel' || performance.now() - g.t0 > 600 || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10) return;
+    const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (mode === 'spread') go(x > 0.5 ? 1 : -1, true); else if (x > 0.6) go(1, true); else if (x < 0.4) go(-1, true);
+  };
+  stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+  bPrev.addEventListener('click', () => go(-1, true)); bNext.addEventListener('click', () => go(1, true));
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key, onCtl = e.target.closest && e.target.closest('a, button');
+    if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onCtl)) { e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (k === 'Home') { e.preventDefault(); jump(0); } else if (k === 'End') { e.preventDefault(); jump(N - 1); }
+  });
+  const fromHash = () => { const m = /^#p(\d+)$/.exec(location.hash); return m ? +m[1] - 1 : -1; };
+  addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) jump(i); stage.scrollTop = stage.scrollLeft = 0; });
+  let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (anim) anim.end(); size(); rest(true); }); });
+
+  size(); stage.appendChild(book);
+  const h = fromHash(), saved = parseInt(store.get('sessionStorage', 'mangaPage'), 10);
+  t = Math.max(0, Math.min(maxT(), toT(Math.min(N - 1, h >= 0 ? h : saved > 0 ? saved - 1 : 0))));
+  rest(true);
+  return true;
+}
+
+let ok = false;
+try { ok = reader(); } catch (e) { ok = false; if (window.console) console.warn('manga reader off, showing the stacked pages', e); $$('.book').forEach(b => b.remove()); pages.forEach((p, i) => { p.id = 'p' + (i + 1); p.removeAttribute('inert'); p.removeAttribute('aria-hidden'); p.classList.remove('in'); document.querySelector('main').appendChild(p); }); }
+if (!ok) stacked();
+window.mangaReady = true;
+})();
 </script>
 </body>
 </html>
