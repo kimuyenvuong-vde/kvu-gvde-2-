@@ -408,6 +408,8 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 .s-open::after { content: ''; position: absolute; inset: 45% 0 0 0; background: linear-gradient(transparent, rgba(7,7,6,.78)); pointer-events: none; }
 .s-title { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 0 5vw 34px; text-align: left; pointer-events: none; }
 .s-title > span { display: block; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .42em; color: #E8C060; margin-bottom: 8px; }
+.s-note { margin-top: 14px; max-width: 34em; font: italic 400 clamp(15px, 1.5vw, 19px)/1.45 'Cormorant Garamond', serif; letter-spacing: .01em; color: var(--text-bright); opacity: .86; text-wrap: pretty; }
+.s-title .s-note { color: #FFF4DC; text-shadow: 0 1px 10px rgb(0 0 0 / .7); margin-top: 10px; }
 .s-title h2 { font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(24px, 5vw, 54px); letter-spacing: .1em; line-height: 1.15; color: #FFF4DC; text-wrap: balance; }
 @media (min-width: 900px) {
   .s-ch.port { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; }
@@ -1297,7 +1299,7 @@ const T = {
         n_story:'The day in nine chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, by chapter. Tap one to open it and download the original.',
         n_moments:'Photos taken seconds apart are bundled. Tap a moment to step through it.', n_wall:'The whole day on one wall. Tap a photo to open it.',
         n_favs:'Tap the heart on any photo to keep it here. Your favourites stay on this device.',
-        ch_setting:"Landgoed Tespelduyn", ch_ready:"Getting Ready", ch_dress:"The Dress", ch_ceremony:"Husband and Wife", ch_congrats:"Just Married", ch_garden:"Photoshoot", ch_dinner:"Dinner and Quite a Few Drinks", ch_party:"Time to Party :)", ch_cake:"Cutting the Cake", ch_second:"The Tea Ceremony",
+        ch_setting:"Landgoed Tespelduyn", note_setting:"All of the origami were handmade, Uyen started in 2025. A special thanks to the others that had helped <3", ch_ready:"Getting Ready", ch_dress:"The Dress", ch_ceremony:"Husband and Wife", ch_congrats:"Just Married", ch_garden:"Photoshoot", ch_dinner:"Dinner and Quite a Few Drinks", ch_party:"Time to Party :)", ch_cake:"Cutting the Cake", ch_second:"The Tea Ceremony",
         chapter:'CHAPTER', more:'ALL {n} PHOTOS OF THIS CHAPTER', closer:'UP CLOSE', closer_txt:'A small part of this photo at its real size. Open it and zoom in to see the rest.',
         fav_none:'No favourites yet. Open a photo and tap the heart.', fav_dl:'DOWNLOAD ALL {n} AS ONE FILE', fav_busy:'PREPARING', fav_clear:'CLEAR', fav_size:'originals, about {s}',
         loading:'Loading the photos…', failed:'The photos could not be loaded. Please try again in a moment.',
@@ -1316,7 +1318,7 @@ const T = {
         n_story:'De dag in negen hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, per hoofdstuk. Tik op een foto om hem te openen en het origineel te downloaden.",
         n_moments:"Foto's die seconden na elkaar zijn gemaakt, zijn gebundeld. Tik op een moment om erdoorheen te bladeren.", n_wall:'De hele dag op één muur. Tik op een foto om hem te openen.',
         n_favs:'Tik op het hartje bij een foto om hem hier te bewaren. Je favorieten blijven op dit apparaat.',
-        ch_setting:"Landgoed Tespelduyn", ch_ready:"Het Klaarmaken", ch_dress:"De Jurk", ch_ceremony:"Man en Vrouw", ch_congrats:"Net Getrouwd", ch_garden:"Fotoshoot", ch_dinner:"Het Diner en Heel Wat Borrels", ch_party:"Feestje Vieren :)", ch_cake:"De Taart Aansnijden", ch_second:"De Theeceremonie",
+        ch_setting:"Landgoed Tespelduyn", note_setting:"Alle origami zijn met de hand gevouwen, Uyen begon ermee in 2025. Speciale dank aan iedereen die heeft meegeholpen <3", ch_ready:"Het Klaarmaken", ch_dress:"De Jurk", ch_ceremony:"Man en Vrouw", ch_congrats:"Net Getrouwd", ch_garden:"Fotoshoot", ch_dinner:"Het Diner en Heel Wat Borrels", ch_party:"Feestje Vieren :)", ch_cake:"De Taart Aansnijden", ch_second:"De Theeceremonie",
         chapter:'HOOFDSTUK', more:"ALLE {n} FOTO'S VAN DIT HOOFDSTUK", closer:'VAN DICHTBIJ', closer_txt:'Een klein stukje van deze foto op ware grootte. Open de foto en zoom in voor de rest.',
         fav_none:'Nog geen favorieten. Open een foto en tik op het hartje.', fav_dl:'DOWNLOAD ALLE {n} ALS ÉÉN BESTAND', fav_busy:'BEZIG', fav_clear:'WISSEN', fav_size:'originelen, ongeveer {s}',
         loading:"De foto's worden geladen…", failed:"De foto's konden niet worden geladen. Probeer het zo nog eens.",
@@ -1335,7 +1337,7 @@ const T = {
         n_story:"La giornata in nove capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, per capitolo. Tocca una foto per aprirla e scaricare l'originale.",
         n_moments:'Le foto scattate a pochi secondi di distanza sono raggruppate. Tocca un momento per sfogliarlo.', n_wall:'Tutta la giornata su un muro. Tocca una foto per aprirla.',
         n_favs:'Tocca il cuore su una foto per conservarla qui. I preferiti restano su questo dispositivo.',
-        ch_setting:"Landgoed Tespelduyn", ch_ready:"Ci Si Prepara", ch_dress:"L'Abito", ch_ceremony:"Marito e Moglie", ch_congrats:"Oggi Sposi", ch_garden:"Servizio Fotografico", ch_dinner:"La Cena e Parecchi Brindisi", ch_party:"Si Fa Festa :)", ch_cake:"Il Taglio della Torta", ch_second:"La Cerimonia del Tè",
+        ch_setting:"Landgoed Tespelduyn", note_setting:"Tutti gli origami sono fatti a mano, Uyen ha iniziato nel 2025. Un grazie speciale a chi ha dato una mano <3", ch_ready:"Ci Si Prepara", ch_dress:"L'Abito", ch_ceremony:"Marito e Moglie", ch_congrats:"Oggi Sposi", ch_garden:"Servizio Fotografico", ch_dinner:"La Cena e Parecchi Brindisi", ch_party:"Si Fa Festa :)", ch_cake:"Il Taglio della Torta", ch_second:"La Cerimonia del Tè",
         chapter:'CAPITOLO', more:'TUTTE LE {n} FOTO DI QUESTO CAPITOLO', closer:'DA VICINO', closer_txt:'Una piccola parte di questa foto a grandezza reale. Aprila e ingrandisci per vedere il resto.',
         fav_none:'Ancora nessun preferito. Apri una foto e tocca il cuore.', fav_dl:'SCARICA TUTTE LE {n} IN UN FILE', fav_busy:'PREPARAZIONE', fav_clear:'SVUOTA', fav_size:'originali, circa {s}',
         loading:'Caricamento delle foto…', failed:'Impossibile caricare le foto. Riprova tra un momento.',
@@ -1354,7 +1356,7 @@ const T = {
         n_story:'Ngày cưới qua chín chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở và tải bản gốc.',
         n_moments:'Những ảnh chụp cách nhau vài giây được gom lại. Chạm vào một khoảnh khắc để xem lần lượt.', n_wall:'Cả ngày trên một bức tường. Chạm vào ảnh để mở.',
         n_favs:'Chạm vào trái tim trên ảnh để lưu vào đây. Ảnh yêu thích được lưu trên thiết bị này.',
-        ch_setting:"Landgoed Tespelduyn", ch_ready:"Sửa Soạn", ch_dress:"Chiếc Váy", ch_ceremony:"Nên Vợ Nên Chồng", ch_congrats:"Vừa Mới Cưới", ch_garden:"Chụp Ảnh", ch_dinner:"Tiệc Tối và Rất Nhiều Ly Rượu", ch_party:"Mở Tiệc Thôi :)", ch_cake:"Cắt Bánh Cưới", ch_second:"Lễ Trà",
+        ch_setting:"Landgoed Tespelduyn", note_setting:"Tất cả origami đều được gấp bằng tay, Uyen bắt đầu từ năm 2025. Đặc biệt cảm ơn những người đã giúp một tay <3", ch_ready:"Sửa Soạn", ch_dress:"Chiếc Váy", ch_ceremony:"Nên Vợ Nên Chồng", ch_congrats:"Vừa Mới Cưới", ch_garden:"Chụp Ảnh", ch_dinner:"Tiệc Tối và Rất Nhiều Ly Rượu", ch_party:"Mở Tiệc Thôi :)", ch_cake:"Cắt Bánh Cưới", ch_second:"Lễ Trà",
         chapter:'CHƯƠNG', more:'TẤT CẢ {n} ẢNH CỦA CHƯƠNG NÀY', closer:'NHÌN GẦN HƠN', closer_txt:'Một phần nhỏ của bức ảnh ở kích thước thật. Mở ảnh và phóng to để xem phần còn lại.',
         fav_none:'Chưa có ảnh yêu thích. Mở một ảnh và chạm vào trái tim.', fav_dl:'TẢI TẤT CẢ {n} ẢNH TRONG MỘT TỆP', fav_busy:'ĐANG CHUẨN BỊ', fav_clear:'XÓA', fav_size:'bản gốc, khoảng {s}',
         loading:'Đang tải ảnh…', failed:'Không tải được ảnh. Vui lòng thử lại sau.',
@@ -1569,11 +1571,13 @@ function storyRows(body, ids) {
 /* One chapter. With motion allowed, a package present in FX and all its photos known, the chapter's FXPLAN effect
    takes the place of the opener (place 'open') or sits between two runs of rows (place 'before'). Photos the effect
    shows are left out of the rows; their closer looks follow the effect (the opener's stays first, as always). */
+/* an optional line under a chapter title (note_<key> in the texts) */
+function chNote(el, k) { const s = T[lang]['note_' + k]; if (s) el.appendChild(mk('p', 's-note', s)); }
 function storyChapter(c, n, motion) {
   const t = T[lang], oi = byId.get(c.o), o = ITEMS[oi];
   const num = EV === 'tea' ? t.ev_tea_d : t.chapter + ' ' + (n + 1), name = t['ch_' + c.k];
   const sec = mk('section', 's-ch'); sec.id = 's-' + c.k;
-  const side = mk('div', 's-side'); side.appendChild(mk('span', '', num)); side.appendChild(fillName(mk('h2', '', ''), name)); sec.appendChild(side);
+  const side = mk('div', 's-side'); side.appendChild(mk('span', '', num)); side.appendChild(fillName(mk('h2', '', ''), name)); chNote(side, c.k); sec.appendChild(side);
   const body = mk('div', 's-body');
   let spec = motion ? FXPLAN[c.k] || null : null, build = spec ? FX[spec.kind] : null;
   const own = spec ? [spec.hero, spec.photo, ...(spec.pass || [])].filter(Boolean) : [];
@@ -1592,7 +1596,7 @@ function storyChapter(c, n, motion) {
   if (stage && spec.place === 'open') sec.appendChild(stage);
   else {
     if (o.w < o.h) sec.classList.add('port');
-    const op = storyPhoto(oi, 's-open', n === 0), ti = mk('div', 's-title'); ti.appendChild(mk('span', '', num)); ti.appendChild(fillName(mk('h2', '', ''), name)); op.appendChild(ti); sec.appendChild(op);
+    const op = storyPhoto(oi, 's-open', n === 0), ti = mk('div', 's-title'); ti.appendChild(mk('span', '', num)); ti.appendChild(fillName(mk('h2', '', ''), name)); chNote(ti, c.k); op.appendChild(ti); sec.appendChild(op);
   }
   sec.appendChild(body);
   aside(c.o);
@@ -1788,7 +1792,7 @@ const FX = (() => {
       preview: id => preview(ITEMS[byId.get(id)]), thumb: id => thumb(ITEMS[byId.get(id)]),
       photo: (i, cls, eager) => storyPhoto(i, cls, eager),
       closer: i => storyCloser(i),
-      title: () => { const ti = mk('div', 's-title'); ti.appendChild(mk('span', '', o.num)); ti.appendChild(fillName(mk('h2', '', ''), o.name)); return ti; },
+      title: () => { const ti = mk('div', 's-title'); ti.appendChild(mk('span', '', o.num)); ti.appendChild(fillName(mk('h2', '', ''), o.name)); if (o.chapter) chNote(ti, o.chapter.k); return ti; },
       theme,
       kick,
       loop: (target, fn, onVisible, margin) => loopIn(sc, target, fn, onVisible, margin),
