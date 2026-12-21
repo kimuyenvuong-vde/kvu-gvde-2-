@@ -846,14 +846,39 @@ function showPhoto(i) {
   lbImg.alt = T[lang][p.key];
   resetZoom();
 }
+/* the phone's back button closes what is open: one history entry per open overlay, taken away again when it is closed by hand */
+var BK = (function () {
+  var st = [], ents = 0, wait = false;   /* open overlays (top last), history entries we own, our own history.go() still on its way */
+  function depth() { var s = null; try { s = history.state; } catch (_) {} return s && s.bk > 0 ? s.bk : 0; }
+  function mode(m) { try { if ('scrollRestoration' in history) history.scrollRestoration = m; } catch (_) {} }   /* our own step back must not move the page */
+  function sync() {
+    if (wait) return;
+    try {
+      if (ents > st.length) { var n = ents - st.length; ents = st.length; wait = true; history.go(-n); return; }
+      while (ents < st.length) { var o = st[ents]; if (!ents) mode('manual'); history.pushState({ bk: ents + 1 }, '', o.url ? o.url() : location.href); ents++; mode('auto'); }
+    } catch (_) { wait = false; }
+  }
+  function land(d) { ents = d; if (!d) mode('auto'); while (st.length > d) { var o = st.pop(); try { o.close(); } catch (_) {} } }
+  ents = depth();
+  addEventListener('popstate', function () { if (wait) { wait = false; if (!ents) mode('auto'); sync(); } else land(depth()); });
+  addEventListener('pageshow', function (e) { if (e.persisted) { wait = false; land(depth()); } });
+  return {
+    depth: depth,
+    open: function (tag, close, url) { for (var i = 0; i < st.length; i++) if (st[i].tag === tag) return; st.push({ tag: tag, close: close, url: url }); sync(); },
+    shut: function (tag) { for (var i = st.length - 1; i >= 0; i--) if (st[i].tag === tag) { st.splice(i, 1); sync(); return; } },
+    own: function (tag) { return !wait && st.length > 0 && st[st.length - 1].tag === tag && ents >= st.length; }
+  };
+})();
 function openLightbox(i) {
   lastFocus = document.activeElement;
+  BK.open('lb', closeLightbox);
   showPhoto(i);
   lb.classList.add('open');
   document.body.style.overflow = 'hidden';
   document.getElementById('lbClose').focus();
 }
 function closeLightbox() {
+  BK.shut('lb');
   lb.classList.remove('open');
   document.body.style.overflow = '';
   resetZoom();

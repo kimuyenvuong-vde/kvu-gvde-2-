@@ -3732,7 +3732,7 @@ function upPopOpen() {
   /* the browser's own first focus goes to the current language (autofocus), not to the first item in the sheet */
   d.querySelectorAll('[autofocus]').forEach(x => x.removeAttribute('autofocus'));
   const cur = d.querySelector('#upLangs [data-lang="' + lang + '"]'); if (cur) cur.setAttribute('autofocus', '');
-  try { if (UPH.phone.matches) d.showModal(); else d.show(); } catch (_) { d.setAttribute('open', ''); }
+  try { if (UPH.phone.matches) { d.showModal(); BK.open('pop', () => upPopClose(false)); } else d.show(); } catch (_) { d.setAttribute('open', ''); }
   UPH.pill.setAttribute('aria-expanded', 'true');
   /* a ring only when the pill was opened from the keyboard */
   requestAnimationFrame(() => { upLangInd(); if (cur && document.activeElement !== cur) cur.focus({ preventScroll: true, focusVisible: !!UPH.keyOpen }); });
@@ -3752,7 +3752,7 @@ function upLangInd() {
   ind.style.setProperty('--iw', (tr.width / 100).toFixed(3));
 }
 UPH.pill.addEventListener('click', e => { UPH.keyOpen = e.detail === 0; if (UPH.pop.open) upPopClose(true); else upPopOpen(); });
-UPH.pop.addEventListener('close', () => { UPH.pill.setAttribute('aria-expanded', 'false'); UPH.pop.style.transform = ''; });
+UPH.pop.addEventListener('close', () => { BK.shut('pop'); UPH.pill.setAttribute('aria-expanded', 'false'); UPH.pop.style.transform = ''; });
 document.getElementById('upLangs').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== lang) { setLang(b.dataset.lang); upLangInd(); } });
 document.getElementById('upSheetSel').addEventListener('click', () => { upPopClose(false); document.getElementById('selBtn').click(); });
 document.addEventListener('pointerdown', e => {
@@ -3980,7 +3980,7 @@ function show(i, dir) {
   const keep = playing && !upNoKeep && elPh && it.k !== 'v' ? elPh : null; upNoKeep = false;
   if (keep) [...stage.children].forEach(c => { if (c !== keep && !c.classList.contains('out')) c.remove(); }); else stage.replaceChildren();
   elImg = null; elPh = null; resetZoom();
-  history.replaceState(null, '', '#' + it.id);
+  if (BK.own('lb')) try { history.replaceState(history.state, '', '#' + it.id); } catch (_) {}   // a step replaces the viewer's own entry, never adds one
   upAmb(it);
 
   if (it.k === 'v') {
@@ -4029,8 +4029,32 @@ function show(i, dir) {
   document.getElementById('lbNext').style.visibility = neighbour(i, 1) >= 0 ? '' : 'hidden';
   if (playing) schedulePlay();
 }
+/* the phone's back button closes what is open: one history entry per open overlay, taken away again when it is closed by hand */
+var BK = (function () {
+  var st = [], ents = 0, wait = false;   /* open overlays (top last), history entries we own, our own history.go() still on its way */
+  function depth() { var s = null; try { s = history.state; } catch (_) {} return s && s.bk > 0 ? s.bk : 0; }
+  function mode(m) { try { if ('scrollRestoration' in history) history.scrollRestoration = m; } catch (_) {} }   /* our own step back must not move the page */
+  function sync() {
+    if (wait) return;
+    try {
+      if (ents > st.length) { var n = ents - st.length; ents = st.length; wait = true; history.go(-n); return; }
+      while (ents < st.length) { var o = st[ents]; if (!ents) mode('manual'); history.pushState({ bk: ents + 1 }, '', o.url ? o.url() : location.href); ents++; mode('auto'); }
+    } catch (_) { wait = false; }
+  }
+  function land(d) { ents = d; if (!d) mode('auto'); while (st.length > d) { var o = st.pop(); try { o.close(); } catch (_) {} } }
+  ents = depth();
+  addEventListener('popstate', function () { if (wait) { wait = false; if (!ents) mode('auto'); sync(); } else land(depth()); });
+  addEventListener('pageshow', function (e) { if (e.persisted) { wait = false; land(depth()); } });
+  return {
+    depth: depth,
+    open: function (tag, close, url) { for (var i = 0; i < st.length; i++) if (st[i].tag === tag) return; st.push({ tag: tag, close: close, url: url }); sync(); },
+    shut: function (tag) { for (var i = st.length - 1; i >= 0; i--) if (st[i].tag === tag) { st.splice(i, 1); sync(); return; } },
+    own: function (tag) { return !wait && st.length > 0 && st[st.length - 1].tag === tag && ents >= st.length; }
+  };
+})();
 function openViewer(i) {
   lastFocus = document.activeElement;
+  cur = i; BK.open('lb', closeViewer, () => '#' + ITEMS[cur].id);
   lb.classList.add('open'); document.body.style.overflow = 'hidden';
   show(i, 1); wake();
   if (!FX.calm) { lb.classList.remove('up-in'); void lb.offsetWidth; lb.classList.add('up-in'); clearTimeout(upInTimer); upInTimer = setTimeout(() => lb.classList.remove('up-in'), 900); }
@@ -4043,7 +4067,7 @@ function closeViewerNow() {
   const v = stage.querySelector('video'); if (v) v.pause();
   stage.replaceChildren(); elImg = null; elPh = null; lb.style.removeProperty('--lb-a');
   lb.classList.remove('open', 'up-in', 'show'); document.body.style.overflow = ''; upLine(null);
-  history.replaceState(null, '', location.pathname + location.search);
+  BK.shut('lb');                          // back to the page's own entry: its address has no photo in it
   if (favDirty) { favDirty = false; if (VIEW !== 'story') { const y = scrollY; render(); scrollTo(0, y); } }
   const tile = tl.querySelector('[data-i="' + cur + '"]'), ay = FX.anchorFor(cur);   // a photo inside an effect: its own scroll position, never scrollIntoView on a sticky stage
   if (ay != null) { window.scrollTo({ top: ay, behavior: 'instant' }); if (tile) tile.focus({ preventScroll: true }); }
@@ -4663,7 +4687,8 @@ Promise.all([fetch('manifest.json', { cache: 'no-cache' }).then(r => { if (!r.ok
   if (!STORY.chapters.length && VIEW === 'story') VIEW = 'all';
   render();
   const id = location.hash.slice(1), i = id ? ITEMS.findIndex(x => x.id === id) : -1;
-  if (i >= 0) { NAV = viewNav(); if (NAV.indexOf(i) < 0) NAV = null; openViewer(i); const tile = tl.querySelector('[data-i="' + i + '"]'), ay = FX.anchorFor(i); if (ay != null) window.scrollTo({ top: ay, behavior: 'instant' }); else if (tile) tile.scrollIntoView({ block: 'center' }); }
+  if (i >= 0) { if (!BK.depth()) try { history.replaceState(null, '', EV === 'tea' ? '#tea' : location.pathname + location.search); } catch (_) {}   // a direct link: the page itself goes under the photo
+    NAV = viewNav(); if (NAV.indexOf(i) < 0) NAV = null; openViewer(i); const tile = tl.querySelector('[data-i="' + i + '"]'), ay = FX.anchorFor(i); if (ay != null) window.scrollTo({ top: ay, behavior: 'instant' }); else if (tile) tile.scrollIntoView({ block: 'center' }); }
 }).catch(e => { if (e) console.error(e); UPS.tray(true); });
 }
 start();
