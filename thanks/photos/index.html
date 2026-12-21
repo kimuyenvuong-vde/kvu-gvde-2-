@@ -118,10 +118,13 @@ body { font-family: 'EB Garamond', serif; background: var(--bg); color: var(--te
 .hm-off:focus-visible { outline: 2px solid var(--text-bright); outline-offset: 2px; }
 .hm-off svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hm-off span { overflow: hidden; max-width: 120px; transition: max-width .35s ease, opacity .25s ease; }
-.hm-pill:not(.big) { padding-left: 12px; gap: 8px; }
-.hm-pill:not(.big) .hm-txt { max-width: 0; opacity: 0; }
-.hm-pill:not(.big) .hm-off { padding: 0; width: 44px; }
-.hm-pill:not(.big) .hm-off span { max-width: 0; opacity: 0; }
+/* always the small form: one round mute button, nothing else */
+.hm-pill { min-height: 0; padding: 0; gap: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.hm-pill .hm-eq, .hm-pill .hm-txt, .hm-pill .hm-off span { display: none; }
+.hm-pill .hm-off { position: relative; padding: 0; width: 32px; min-width: 32px; height: 32px; min-height: 32px; color: var(--gold); background: var(--up-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); opacity: .8; }
+.hm-pill .hm-off::after { content: ""; position: absolute; inset: -6px; }
+.hm-pill .hm-off:hover { color: var(--bg); background: var(--gold); opacity: 1; }
+.hm-pill .hm-off svg { width: 15px; height: 15px; }
 @media (max-width: 640px) {
   .hm-pill { top: auto; right: auto; left: calc(12px + env(safe-area-inset-left)); bottom: calc(var(--up-rail-space) + 10px); max-width: calc(100vw - 24px); transform: translateY(8px) scale(.96); }
   .hm-pill.on { transform: none; }
@@ -4544,8 +4547,8 @@ function hmOff() {
 }
 function hmOn() { try { localStorage.removeItem(HM_KEY); } catch (_) {} HM.armed = false; hmStart().catch(() => {}); }
 function hmSong() { const s = document.getElementById('hmSong'); if (s) s.textContent = HM.names[HM.i] || ''; }
-/* the large pill for the first 8 s of a start, then the compact one */
-function hmBig() { const p = document.getElementById('hmPill'); clearTimeout(HM.big); p.classList.add('big'); HM.big = setTimeout(() => p.classList.remove('big'), 8000); hmPillSync(); }
+/* shows the small mute button */
+function hmBig() { const p = document.getElementById('hmPill'); clearTimeout(HM.big); hmPillSync(); }
 function hmPillSync() {
   clearTimeout(HM.pt);
   HM.pt = setTimeout(() => { const a = HM.el, show = !!(HM.on && a && !a.paused); document.getElementById('hmPill').classList.toggle('on', show); }, 120);
