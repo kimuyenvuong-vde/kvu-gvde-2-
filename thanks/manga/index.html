@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131316">
+<title>The Tea Ceremony: Chapter 1</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Hina+Mincho&family=Dela+Gothic+One&family=Potta+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #131316; --line: #34343d; --tx: #ecebe6; --mut: #a6a39b;
+  --paper: #F6F3EC; --ink: #191720; --red: #CC1C21;
+  --ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* one page is 2:3. Phones: the full width. Desktop: as wide as a whole page fits the window, within 560 to 900 px */
+  --pw: min(100%, 900px, max(560px, (100svh - 96px) * 0.6667));
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 400 15px/1.5 var(--ui); overflow-x: hidden; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+a { color: inherit; }
+
+/* ---------- the shell: a small header, the pages, a small footer */
+.top, .foot { width: var(--pw); margin: 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px max(14px, env(safe-area-inset-left)) 16px; }
+.back { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-decoration: none; padding: 12px 0; display: inline-flex; gap: 8px; align-items: center; }
+.back:hover, .back:focus-visible { color: var(--tx); }
+.back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.chap { font: 600 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); text-align: right; }
+.chap span { color: var(--red); font: 400 13px/1 "Dela Gothic One", sans-serif; letter-spacing: .08em; margin-right: 8px; }
+main { width: var(--pw); margin: 0 auto; padding-bottom: 28px; }
+.foot { justify-content: center; padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+
+/* ---------- a manga page: always paper, never themed. The space above a page is its timing (--gap) */
+.mpage { position: relative; width: 100%; margin-top: var(--gap, 28px); container-type: inline-size; background: var(--pp, #F6F3EC); color: var(--pi, #191720); overflow: hidden; overflow: clip; isolation: isolate; box-shadow: 0 1px 0 #0008, 0 18px 50px -18px #000c; }
+.mpage::after { content: ""; position: absolute; inset: 0; background-image: var(--grain); background-size: 128px 128px; mix-blend-mode: multiply; opacity: .55; pointer-events: none; z-index: 40; }
+.pn { position: absolute; }
+.pn .clip { position: absolute; inset: 0; overflow: hidden; }
+.pn .clip.bg, .pn .fade { background: var(--pp, #F6F3EC); }
+.pn .fade { position: absolute; inset: 0; }
+.pn canvas, .pn img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pn img { object-fit: cover; mix-blend-mode: multiply; }
+.pn svg.frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pn svg.frame polygon { fill: none; stroke-linejoin: miter; }
+svg.deco { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 12; }
+
+/* page-in: panels arrive one after the other, then the lettering. Without script, or with reduced motion, everything is simply there */
+.js .mpage .pn, .js .mpage .ov { opacity: 0; }
+.js .mpage.in .pn, .js .mpage.in .ov { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .mpage .pn { transition: opacity .28s ease-out; transition-delay: calc(var(--i, 0) * 90ms); }
+  .js .mpage .ov { transition: opacity .22s ease-out; transition-delay: calc(var(--n, 5) * 90ms + 120ms); }
+}
+
+/* ---------- lettering: free floating serif narration with a soft paper glow. left/top is the centre of the block */
+.nar { position: absolute; z-index: 20; width: max-content; transform: translate(-50%, -50%); --g: var(--pp, #F6F3EC);
+  font: 400 3cqw/1.4 "Hina Mincho", "Be Vietnam Pro", serif; letter-spacing: .02em; color: var(--pi, #191720); white-space: nowrap;
+  text-shadow: 0 0 .4cqw var(--g), 0 0 .4cqw var(--g), 0 0 .8cqw var(--g), 0 0 .8cqw var(--g), 0 0 1.4cqw var(--g), 0 0 1.4cqw var(--g), 0 0 2.2cqw var(--g), 0 0 2.2cqw var(--g), 0 0 3.2cqw var(--g), 0 0 3.2cqw var(--g); }
+.nar.inv { --g: var(--pi, #191720); color: var(--pp, #F6F3EC); }
+
+/* chapter title block: the only red in the book, with the sparkles of the title page */
+.title { position: absolute; z-index: 16; left: 67%; top: 2.1%; width: 30%; display: grid; gap: 1.2cqw; color: var(--ink); }
+.title .jp { font: 400 3.3cqw/1 "Dela Gothic One", sans-serif; color: var(--red); letter-spacing: .08em; }
+.title .ch { font: 700 2.1cqw/1 var(--ui); letter-spacing: .3em; text-transform: uppercase; }
+.title .big { font: 400 6.1cqw/.98 "Dela Gothic One", sans-serif; color: var(--red); letter-spacing: -.02em; text-transform: uppercase; -webkit-text-stroke: .12cqw var(--ink); }
+.title .sub { font: 500 2.05cqw/1.35 var(--ui); letter-spacing: .04em; border-top: .42cqw solid var(--ink); padding-top: 1.2cqw; }
+.khead { position: absolute; left: 6%; right: 6%; top: 1.9%; display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; border-bottom: .5cqw solid var(--ink); padding-bottom: 1.6cqw; color: var(--ink); }
+.khead b { font: 400 6.2cqw/1 "Dela Gothic One", sans-serif; letter-spacing: .02em; }
+.khead span { font: 600 2.5cqw/1.2 var(--ui); letter-spacing: .14em; text-transform: uppercase; text-align: right; }
+
+/* the end card */
+.endcard { container-type: inline-size; margin-top: 28px; background: #191720; color: #F6F3EC; aspect-ratio: 5/3; display: grid; place-items: center; position: relative; overflow: hidden; }
+.endcard::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #F6F3EC 22%, transparent 26%) 0 0/5px 5px; opacity: .1; -webkit-mask: linear-gradient(to top, #000, transparent 70%); mask: linear-gradient(to top, #000, transparent 70%); }
+.endcard div { position: relative; display: grid; gap: 3cqw; justify-items: center; text-align: center; padding: 0 6cqw; }
+.endcard .jp { font: 400 15cqw/1 "Potta One", "Dela Gothic One", sans-serif; letter-spacing: .06em; }
+.endcard .en { font: 600 3cqw/1.2 var(--ui); letter-spacing: .34em; text-transform: uppercase; }
+.endcard .nx { font: 400 3.4cqw/1.45 "Hina Mincho", "Be Vietnam Pro", serif; color: #cfccc3; letter-spacing: .02em; }
+
+@media (max-width: 640px) { .top { padding-top: 10px; padding-bottom: 8px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../photos/#tea"><span aria-hidden="true">&larr;</span> Photos</a>
+  <p class="chap"><span lang="ja">第1話</span>The Tea Ceremony</p>
+</header>
+
+<main>
+<section class="mpage" id="p1" aria-label="Page 1: Chapter title page" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:5;--gap:0px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:65%;height:70%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,87.692% 100%,0% 100%)"><img src="b/C1.jpg" width="780" height="1260" loading="eager" decoding="async" alt="The couple side by side in front of a stone lion, the bride holding the bouquet."></div>
+    <svg class="frame" viewBox="-1 -1 65 105" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,-1 64,-1 56,104 -1,104" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:57.5%;top:29.333%;width:43.5%;height:40%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(10.506% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/C2.jpg" width="522" height="720" loading="eager" decoding="async" alt="The bride on a balcony beside an elder, the train of her dress sweeping the floor."></div>
+    <svg class="frame" viewBox="57.5 44 43.5 60" preserveAspectRatio="none" aria-hidden="true"><polygon points="62.07,44 101,44 101,104 57.5,104" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:71.6%;width:52%;height:25.067%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/C3.jpg" width="624" height="452" loading="eager" decoding="async" alt="A stone statue in the garden pond, decorated with flowers."></div>
+    <svg class="frame" viewBox="5 107.4 52 37.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,107.4 57,107.4 57,145 5,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:58.4%;top:71.6%;width:42.6%;height:29.067%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/C4.jpg" width="512" height="524" loading="eager" decoding="async" alt="The couple wait in the hallway, the groom holding the bouquet."></div>
+    <svg class="frame" viewBox="58.4 107.4 42.6 43.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="58.4,107.4 101,107.4 101,151 58.4,151" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:7%;top:62%;width:24%;height:12%;z-index:3;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/C5.jpg" width="288" height="216" loading="eager" decoding="async" alt="Close on hands holding a small box."></div>
+    <svg class="frame" viewBox="7 93 24 18" preserveAspectRatio="none" aria-hidden="true"><polygon points="7,93 31,93 31,111 7,111" stroke="#F6F3EC" stroke-width="2.26"/><polygon points="7,93 31,93 31,111 7,111" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <svg class="deco ov" viewBox="0 0 100 150" aria-hidden="true">
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(8 7) rotate(0) scale(0.3)" fill="#fff" stroke="#CC1C21" stroke-width="0.933" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(14 15) rotate(20) scale(0.18)" fill="#fff" stroke="#CC1C21" stroke-width="1.556" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(54 10) rotate(0) scale(0.24)" fill="#fff" stroke="#CC1C21" stroke-width="1.167" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(5 40) rotate(0) scale(0.16)" fill="#fff" stroke="#CC1C21" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(4 24) rotate(10) scale(0.22)" fill="#fff" stroke="#CC1C21" stroke-width="1.273" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(58 30) rotate(0) scale(0.16)" fill="#fff" stroke="#CC1C21" stroke-width="1.75" stroke-linejoin="round"/>
+  </svg>
+  <div class="title ov"><span class="jp" lang="ja">第1話</span><span class="ch">Chapter 1</span><h1 class="big">The tea cere&shy;mony</h1><span class="sub">In which I try to look calm. Results vary.</span></div>
+  <p class="nar ov inv" style="left:14%;top:54.667%">Kiara: calm.<br>Me: loading...</p>
+  <p class="nar ov inv" style="left:43.5%;top:75.2%;font-size:2.8cqw">Everything was ready.<br>Except my heart rate.</p>
+</section>
+
+<section class="mpage" id="p2" aria-label="Page 2: The morning" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:5;--gap:28px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:57%;height:60.667%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 93.407%,0% 100%)"><img src="b/M1.jpg" width="684" height="1092" loading="lazy" decoding="async" alt="The bride seen from behind on a balcony, looking out over the garden."></div>
+    <svg class="frame" viewBox="-1 -1 57 91" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,-1 56,-1 56,84 -1,90" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:57.4%;top:3.333%;width:37.6%;height:26%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/M2.jpg" width="452" height="468" loading="lazy" decoding="async" alt="A stone guardian lion decorated with paper flowers."></div>
+    <svg class="frame" viewBox="57.4 5 37.6 39" preserveAspectRatio="none" aria-hidden="true"><polygon points="57.4,5 95,5 95,44 57.4,44" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:57.4%;top:31.6%;width:37.6%;height:24.3%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 89.163%,0% 100%)"><img src="b/M3.jpg" width="452" height="438" loading="lazy" decoding="async" alt="Two guests sit waiting at a table outside."></div>
+    <svg class="frame" viewBox="57.4 47.4 37.6 36.45" preserveAspectRatio="none" aria-hidden="true"><polygon points="57.4,47.4 95,47.4 95,79.9 57.4,83.85" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:59.387%;width:35%;height:37.28%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 6.599%,100% 0%,100% 100%,0% 100%)"><img src="b/M4.jpg" width="420" height="672" loading="lazy" decoding="async" alt="Two guests share a tender moment in the garden."></div>
+    <svg class="frame" viewBox="5 89.08 35 55.92" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,92.77 40,89.08 40,145 5,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:41.4%;top:55.533%;width:53.6%;height:41.133%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 9.141%,100% 0%,100% 100%,0% 100%)"><img src="b/M5.jpg" width="644" height="742" loading="lazy" decoding="async" alt="The bride poses with four guests on the terrace."></div>
+    <svg class="frame" viewBox="41.4 83.3 53.6 61.7" preserveAspectRatio="none" aria-hidden="true"><polygon points="41.4,88.94 95,83.3 95,145 41.4,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov" style="left:17%;top:5.333%">Before the tea,<br>the waiting.</p>
+  <p class="nar ov" style="left:76%;top:26.333%;font-size:2.7cqw">Even the statues<br>had dressed up.</p>
+  <p class="nar ov" style="left:15.5%;top:51.333%;font-size:2.8cqw">Kiara, a few minutes<br>before everything.</p>
+  <p class="nar ov" style="left:68%;top:93%;font-size:2.7cqw">The first photos of the day.<br>Nobody was nervous yet.<br>Except one.</p>
+</section>
+
+<section class="mpage" id="p3" aria-label="Page 3: The procession" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:7;--gap:28px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:102%;height:24%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 83.333%,0% 100%)"><img src="b/A1.jpg" width="1224" height="432" loading="lazy" decoding="async" alt="The procession arrives: the groom with the bouquet, followed by friends carrying gift trays under cloths."></div>
+    <svg class="frame" viewBox="-1 -1 102 36" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,-1 101,-1 101,29 -1,35" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:24.067%;width:33%;height:20.6%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 6.311%,100% 0%,100% 100%,0% 100%)"><img src="b/A2.jpg" width="396" height="370" loading="lazy" decoding="async" alt="The groom walks past the fountain with the bouquet."></div>
+    <svg class="frame" viewBox="5 36.1 33 30.9" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,38.05 38,36.1 38,67 5,67" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:39.4%;top:21.833%;width:55.6%;height:22.833%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 9.547%,100% 0%,100% 100%,0% 100%)"><img src="b/A3.jpg" width="668" height="412" loading="lazy" decoding="async" alt="A gift tray is carried in through the door."></div>
+    <svg class="frame" viewBox="39.4 32.75 55.6 34.25" preserveAspectRatio="none" aria-hidden="true"><polygon points="39.4,36.02 95,32.75 95,67 39.4,67" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:46.933%;width:96%;height:30.4%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/A4.jpg" width="1152" height="548" loading="lazy" decoding="async" alt="The groom walks in smiling, bouquet in hand, to applause."><canvas class="fx" data-fx='[{"type":"focus","cx":0.3,"cy":0.33,"inner":0.5,"n":120,"seed":3}]' aria-hidden="true"></canvas></div>
+    <svg class="frame" viewBox="5 70.4 96 45.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,70.4 101,70.4 101,116 5,116" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:79.6%;width:53%;height:17.067%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/A5.jpg" width="636" height="308" loading="lazy" decoding="async" alt="The trays are set down on the table."></div>
+    <svg class="frame" viewBox="5 119.4 53 25.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,119.4 58,119.4 58,145 5,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:59.4%;top:79.6%;width:35.6%;height:17.067%;z-index:1;--i:5">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/A6.jpg" width="428" height="308" loading="lazy" decoding="async" alt="The family altar with paper fans, quiet before the ceremony."></div>
+    <svg class="frame" viewBox="59.4 119.4 35.6 25.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="59.4,119.4 95,119.4 95,145 59.4,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:78%;top:16.667%;width:19%;height:12%;z-index:3;--i:6">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/A7.jpg" width="216" height="204" loading="lazy" decoding="async" alt="Close on the groom, concentrating."></div>
+    <svg class="frame" viewBox="78 25 19 18" preserveAspectRatio="none" aria-hidden="true"><polygon points="78,25 97,25 97,43 78,43" stroke="#F6F3EC" stroke-width="2.26"/><polygon points="78,25 97,25 97,43 78,43" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov inv" style="left:55%;top:4.4%;font-size:2.8cqw">The plan: walk in,<br>carry flowers,<br>do not trip.</p>
+  <p class="nar ov inv" style="left:26%;top:30.667%;font-size:2.8cqw">It is just tea.<br>It is just tea.</p>
+  <p class="nar ov" style="left:17.5%;top:53.333%">So I smiled.<br>I had practised<br>that part.</p>
+  <p class="nar ov" style="left:62%;top:53.333%">Final boss:<br>her whole family,<br>in one room.</p>
+  <p class="nar ov" style="left:31.5%;top:82.267%;font-size:2.7cqw">Everyone carried something.<br>I carried the nerves.</p>
+  <p class="nar ov" style="left:77.2%;top:94%;font-size:2.6cqw">Then the room went quiet.<br>Even me.</p>
+</section>
+
+<section class="mpage" id="p4" aria-label="Page 4: The gifts and the incense" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:6;--gap:28px">
+  <div class="pn" style="left:5%;top:3.333%;width:31%;height:24%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,83.871% 100%,0% 100%)"><img src="b/G1.jpg" width="372" height="432" loading="lazy" decoding="async" alt="A gift tray under a cloth is handed over in the hallway."></div>
+    <svg class="frame" viewBox="5 5 31 36" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,5 36,5 31,41 5,41" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:32.5%;top:3.333%;width:33.5%;height:24%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(14.925% 0%,100% 0%,85.075% 100%,0% 100%)"><img src="b/G2.jpg" width="402" height="432" loading="lazy" decoding="async" alt="The next tray changes hands."></div>
+    <svg class="frame" viewBox="32.5 5 33.5 36" preserveAspectRatio="none" aria-hidden="true"><polygon points="37.5,5 66,5 61,41 32.5,41" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:62.5%;top:3.333%;width:32.5%;height:24%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(15.385% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/G3.jpg" width="390" height="432" loading="lazy" decoding="async" alt="The gifts stand unwrapped on the table, guests behind them."></div>
+    <svg class="frame" viewBox="62.5 5 32.5 36" preserveAspectRatio="none" aria-hidden="true"><polygon points="67.5,5 95,5 95,41 62.5,41" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:-1%;top:29.6%;width:102%;height:35.733%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/G4.jpg" width="1224" height="644" loading="lazy" decoding="async" alt="The couple stand with their hands pressed together, guests around them."></div>
+    <svg class="frame" viewBox="-1 44.4 102 53.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,44.4 101,44.4 101,98 -1,98" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:67.6%;width:55%;height:29.067%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/G5.jpg" width="660" height="524" loading="lazy" decoding="async" alt="The bride, seen from behind, places incense at the altar among flowers and fruit."></div>
+    <svg class="frame" viewBox="5 101.4 55 43.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,101.4 60,101.4 60,145 5,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:61.4%;top:67.6%;width:33.6%;height:19.733%;z-index:1;--i:5">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/G6.jpg" width="404" height="356" loading="lazy" decoding="async" alt="Close on the wrapped gifts on the table."></div>
+    <svg class="frame" viewBox="61.4 101.4 33.6 29.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="61.4,101.4 95,101.4 95,131 61.4,131" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov" style="left:15%;top:22.333%;font-size:2.7cqw">Tray by tray,<br>from my side<br>to hers.</p>
+  <p class="nar ov" style="left:80%;top:24%;font-size:2.6cqw">Nothing dropped.<br>Small victory.</p>
+  <p class="nar ov inv" style="left:80%;top:60%">Hands together.<br>For once I had<br>nothing clever to say.</p>
+  <p class="nar ov inv" style="left:44%;top:92%;font-size:2.8cqw">Incense, for the ones<br>who could not be<br>in the room.</p>
+  <p class="nar ov" style="left:78%;top:92.333%;font-size:2.8cqw">I think they were<br>there anyway.</p>
+</section>
+
+<section class="mpage" id="p5" aria-label="Page 5: The first cup" data-ink="#402B36" style="aspect-ratio:100/150;--pp:#FDF8F4;--pi:#402B36;--n:6;--gap:28px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:64%;height:31.333%;z-index:1;--i:0">
+    <div class="clip" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><div class="fade" style="-webkit-mask:linear-gradient(to bottom,#000 70%,transparent 99%);mask:linear-gradient(to bottom,#000 70%,transparent 99%)"><img src="b/B1.jpg" width="768" height="564" loading="lazy" decoding="async" alt="Tea is poured into small cups while the bride looks on."></div></div>
+  </div>
+  <div class="pn" style="left:56%;top:2%;width:45%;height:48.667%;z-index:3;--i:1">
+    <div class="clip" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><div class="fade" style="-webkit-mask:radial-gradient(ellipse 64% 60% at 50% 40%,#000 60%,transparent 100%);mask:radial-gradient(ellipse 64% 60% at 50% 40%,#000 60%,transparent 100%)"><img src="b/B2.jpg" width="540" height="876" loading="lazy" decoding="async" alt="The bride, moved, in the middle of the room."></div></div>
+  </div>
+  <div class="pn" style="left:5%;top:33.333%;width:52%;height:20%;z-index:2;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,91.346% 100%,0% 100%)"><img src="b/B3.jpg" width="624" height="360" loading="lazy" decoding="async" alt="The bride bows and offers tea to a seated elder."></div>
+    <svg class="frame" viewBox="5 50 52 30" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,50 57,50 52.5,80 5,80" stroke="#402B36" stroke-width="0.26"/></svg>
+  </div>
+  <div class="pn" style="left:-1%;top:55.333%;width:80%;height:32%;z-index:1;--i:3">
+    <div class="clip" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><div class="fade" style="-webkit-mask:radial-gradient(ellipse 62% 66% at 46% 46%,#000 56%,transparent 100%);mask:radial-gradient(ellipse 62% 66% at 46% 46%,#000 56%,transparent 100%)"><img src="b/B4.jpg" width="960" height="576" loading="lazy" decoding="async" alt="An elder kisses the bride on the cheek."></div></div>
+  </div>
+  <div class="pn" style="left:63%;top:67.333%;width:32%;height:29.333%;z-index:4;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/B5.jpg" width="384" height="528" loading="lazy" decoding="async" alt="A long hug."></div>
+    <svg class="frame" viewBox="63 101 32 44" preserveAspectRatio="none" aria-hidden="true"><polygon points="63,101 95,101 95,145 63,145" stroke="#FDF8F4" stroke-width="1.96"/><polygon points="63,101 95,101 95,145 63,145" stroke="#402B36" stroke-width="0.26"/></svg>
+  </div>
+  <div class="pn" style="left:4.5%;top:21%;width:21%;height:14%;z-index:5;--i:5">
+    <div class="clip bg" style="clip-path:polygon(100% 50%,99.384% 57.822%,97.553% 65.451%,94.55% 72.7%,90.451% 79.389%,85.355% 85.355%,79.389% 90.451%,72.7% 94.55%,65.451% 97.553%,57.822% 99.384%,50% 100%,42.178% 99.384%,34.549% 97.553%,27.3% 94.55%,20.611% 90.451%,14.645% 85.355%,9.549% 79.389%,5.45% 72.7%,2.447% 65.451%,0.616% 57.822%,0% 50%,0.616% 42.178%,2.447% 34.549%,5.45% 27.3%,9.549% 20.611%,14.645% 14.645%,20.611% 9.549%,27.3% 5.45%,34.549% 2.447%,42.178% 0.616%,50% 0%,57.822% 0.616%,65.451% 2.447%,72.7% 5.45%,79.389% 9.549%,85.355% 14.645%,90.451% 20.611%,94.55% 27.3%,97.553% 34.549%,99.384% 42.178%)"><img src="b/B6.jpg" width="252" height="252" loading="lazy" decoding="async" alt="Close on the teapot and the cups."></div>
+    <svg class="frame" viewBox="4.5 31.5 21 21" preserveAspectRatio="none" aria-hidden="true"><polygon points="25.5,42 25.371,43.643 24.986,45.245 24.356,46.767 23.495,48.172 22.425,49.425 21.172,50.495 19.767,51.356 18.245,51.986 16.643,52.371 15,52.5 13.357,52.371 11.755,51.986 10.233,51.356 8.828,50.495 7.575,49.425 6.505,48.172 5.644,46.767 5.014,45.245 4.629,43.643 4.5,42 4.629,40.357 5.014,38.755 5.644,37.233 6.505,35.828 7.575,34.575 8.828,33.505 10.233,32.644 11.755,32.014 13.357,31.629 15,31.5 16.643,31.629 18.245,32.014 19.767,32.644 21.172,33.505 22.425,34.575 23.495,35.828 24.356,37.233 24.986,38.755 25.371,40.357" stroke="#FDF8F4" stroke-width="1.96"/><polygon points="25.5,42 25.371,43.643 24.986,45.245 24.356,46.767 23.495,48.172 22.425,49.425 21.172,50.495 19.767,51.356 18.245,51.986 16.643,52.371 15,52.5 13.357,52.371 11.755,51.986 10.233,51.356 8.828,50.495 7.575,49.425 6.505,48.172 5.644,46.767 5.014,45.245 4.629,43.643 4.5,42 4.629,40.357 5.014,38.755 5.644,37.233 6.505,35.828 7.575,34.575 8.828,33.505 10.233,32.644 11.755,32.014 13.357,31.629 15,31.5 16.643,31.629 18.245,32.014 19.767,32.644 21.172,33.505 22.425,34.575 23.495,35.828 24.356,37.233 24.986,38.755 25.371,40.357" stroke="#402B36" stroke-width="0.26"/></svg>
+  </div>
+  <svg class="deco ov" viewBox="0 0 100 150" aria-hidden="true">
+    <g transform="translate(7 96) rotate(10) scale(0.52)" fill="#FDF8F4" stroke="#402B36" stroke-width="0.615" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(3 110) rotate(40) scale(0.34)" fill="#FDF8F4" stroke="#402B36" stroke-width="0.941" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(9 126) rotate(0) scale(0.46)" fill="#FDF8F4" stroke="#402B36" stroke-width="0.696" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(70 92) rotate(25) scale(0.42)" fill="#FDF8F4" stroke="#402B36" stroke-width="0.762" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(20 130) rotate(20) scale(0.26)" fill="#FDF8F4" stroke="#402B36" stroke-width="1.231" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(13 85) rotate(0) scale(0.24)" fill="#FDF8F4" stroke="#402B36" stroke-width="1.333" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <g transform="translate(2 121) rotate(0) scale(0.22)" fill="#FDF8F4" stroke="#402B36" stroke-width="1.455" stroke-linejoin="round"><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(0)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(72)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(144)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(216)"/><path d="M0 0C-5 -4 -5 -11 0 -13C5 -11 5 -4 0 0Z" transform="rotate(288)"/><circle r="2.1"/></g>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(60 8) rotate(0) scale(0.34)" fill="#fff" stroke="#402B36" stroke-width="0.824" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(96 14) rotate(20) scale(0.22)" fill="#fff" stroke="#402B36" stroke-width="1.273" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(64 34) rotate(10) scale(0.18)" fill="#fff" stroke="#402B36" stroke-width="1.556" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(93 56) rotate(0) scale(0.3)" fill="#fff" stroke="#402B36" stroke-width="0.933" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(58 58) rotate(30) scale(0.22)" fill="#fff" stroke="#402B36" stroke-width="1.273" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(90 66) rotate(0) scale(0.16)" fill="#fff" stroke="#402B36" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(70 5) rotate(0) scale(0.14)" fill="#fff" stroke="#402B36" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(6 88) rotate(0) scale(0.2)" fill="#fff" stroke="#402B36" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(72 86) rotate(15) scale(0.26)" fill="#fff" stroke="#402B36" stroke-width="1.077" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(50 82.5) rotate(0) scale(0.15)" fill="#fff" stroke="#402B36" stroke-width="1.867" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(76 96) rotate(0) scale(0.14)" fill="#fff" stroke="#402B36" stroke-width="2" stroke-linejoin="round"/>
+  </svg>
+  <p class="nar ov" style="left:46%;top:26.333%">The first cup<br>is not for us.<br>It is for everyone<br>who came before.</p>
+  <p class="nar ov" style="left:79%;top:46%">I told myself:<br>do not cry yet.<br>It mostly worked.</p>
+  <p class="nar ov" style="left:87%;top:58.667%">I had a few words<br>prepared...</p>
+  <p class="nar ov" style="left:41%;top:85.533%">...they lost to one hug.</p>
+  <p class="nar ov" style="left:31%;top:93.667%;font-size:2.6cqw">Two families, one pot of tea.<br>Somehow that was enough.</p>
+</section>
+
+<section class="mpage" id="p6" aria-label="Page 6: Cup after cup" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:6;--gap:28px">
+  <div class="pn" style="left:5%;top:3.333%;width:43.6%;height:20.667%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/E1.jpg" width="524" height="372" loading="lazy" decoding="async" alt="An elder reads from a sheet of paper to the couple."></div>
+    <svg class="frame" viewBox="5 5 43.6 31" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,5 48.6,5 48.6,36 5,36" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:50%;top:-0.667%;width:51%;height:60%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 94.444%,0% 100%)"><img src="b/E2.jpg" width="612" height="1080" loading="lazy" decoding="async" alt="The groom leans forward and offers a cup of tea with both hands, the bride beside him."></div>
+    <svg class="frame" viewBox="50 -1 51 90" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,-1 101,-1 101,84 50,89" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:26.267%;width:43.6%;height:16.4%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/E3.jpg" width="524" height="296" loading="lazy" decoding="async" alt="Two seated guests, one of them smiling, wait for their tea."></div>
+    <svg class="frame" viewBox="5 39.4 43.6 24.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,39.4 48.6,39.4 48.6,64 5,64" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:44.933%;width:43.6%;height:17.333%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 83.615%,0% 100%)"><img src="b/E4.jpg" width="524" height="312" loading="lazy" decoding="async" alt="The groom bows deeply, hands together, in front of seated guests."></div>
+    <svg class="frame" viewBox="5 67.4 43.6 26" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,67.4 48.6,67.4 48.6,89.14 5,93.4" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:61.6%;width:45%;height:35.067%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 8.365%,100% 0%,100% 100%,0% 100%)"><img src="b/E5.jpg" width="540" height="632" loading="lazy" decoding="async" alt="The bride offers a cup to a seated guest while the room watches."></div>
+    <svg class="frame" viewBox="5 92.4 45 52.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,96.8 50,92.4 50,145 5,145" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:51.4%;top:58.267%;width:49.6%;height:27.067%;z-index:1;--i:5">
+    <div class="clip bg" style="clip-path:polygon(0% 11.946%,100% 0%,100% 100%,0% 100%)"><img src="b/E6.jpg" width="596" height="488" loading="lazy" decoding="async" alt="A guest tips back a small cup in one go while another laughs."></div>
+    <svg class="frame" viewBox="51.4 87.4 49.6 40.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="51.4,92.25 101,87.4 101,128 51.4,128" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov inv" style="left:20%;top:20.667%;font-size:2.6cqw">The elders had words<br>for us. I kept every one.</p>
+  <p class="nar ov" style="left:84%;top:4%;font-size:2.8cqw">Then it was<br>my turn to pour.</p>
+  <p class="nar ov" style="left:78%;top:50.667%;font-size:2.7cqw">Both hands. Eyes down.<br>Spill nothing on<br>anyone important.</p>
+  <p class="nar ov inv" style="left:19.5%;top:57.667%;font-size:2.6cqw">I bowed lower than<br>I ever have. It felt right.</p>
+  <p class="nar ov" style="left:24%;top:93.333%;font-size:2.7cqw">Cup after cup,<br>the room got warmer.</p>
+  <p class="nar ov" style="left:75%;top:91.333%">Some cups went down<br>faster than others.</p>
+</section>
+
+<section class="mpage" id="p7" aria-label="Page 7: Just us" data-ink="#402B36" style="aspect-ratio:100/150;--pp:#FDF8F4;--pi:#402B36;--n:1;--gap:72px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:102%;height:101.333%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/S1.jpg" width="1202" height="1792" loading="lazy" decoding="async" alt="The couple stand forehead to forehead, smiling, the bouquet between them."></div>
+  </div>
+  <svg class="deco ov" viewBox="0 0 100 150" aria-hidden="true">
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(10 30) rotate(0) scale(0.32)" fill="#fff" stroke="#402B36" stroke-width="0.875" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(22 22) rotate(20) scale(0.18)" fill="#fff" stroke="#402B36" stroke-width="1.556" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(6 44) rotate(10) scale(0.2)" fill="#fff" stroke="#402B36" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(90 8) rotate(0) scale(0.26)" fill="#fff" stroke="#402B36" stroke-width="1.077" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(80 16) rotate(30) scale(0.16)" fill="#fff" stroke="#402B36" stroke-width="1.75" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(93 96) rotate(0) scale(0.22)" fill="#fff" stroke="#402B36" stroke-width="1.273" stroke-linejoin="round"/>
+    <path d="M0 -10Q1.5 -1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5 -10 0Q-1.5 -1.5 0 -10Z" transform="translate(5 104) rotate(0) scale(0.16)" fill="#fff" stroke="#402B36" stroke-width="1.75" stroke-linejoin="round"/>
+  </svg>
+  <p class="nar ov" style="left:24%;top:6%;font-size:3.3cqw">Everyone<br>was watching.</p>
+  <p class="nar ov inv" style="left:16%;top:56%;font-size:3.3cqw">I only<br>saw her.</p>
+</section>
+
+<section class="mpage" id="p8" aria-label="Page 8: Everyone" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:6;--gap:72px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:102%;height:30%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 86.667%,0% 100%)"><img src="b/F1.jpg" width="1224" height="540" loading="lazy" decoding="async" alt="The big group photo: all the guests in rows in the courtyard, the couple in the middle."></div>
+    <svg class="frame" viewBox="-1 -1 102 45" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,-1 101,-1 101,38 -1,44" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:29.133%;width:57%;height:24.2%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 9.229%,100% 0%,100% 100%,0% 100%)"><img src="b/F2.jpg" width="684" height="436" loading="lazy" decoding="async" alt="The couple pose with three guests, one of them holding a toddler."></div>
+    <svg class="frame" viewBox="5 43.7 57 36.3" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,47.05 62,43.7 62,80 5,80" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:63.4%;top:27.833%;width:31.6%;height:25.5%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 4.837%,100% 0%,100% 100%,0% 100%)"><img src="b/F3.jpg" width="380" height="460" loading="lazy" decoding="async" alt="The bride between two guests, heads close together."></div>
+    <svg class="frame" viewBox="63.4 41.75 31.6 38.25" preserveAspectRatio="none" aria-hidden="true"><polygon points="63.4,43.6 95,41.75 95,80 63.4,80" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:55.6%;width:44%;height:15.4%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/F4.jpg" width="528" height="278" loading="lazy" decoding="async" alt="Four guests stand shoulder to shoulder in the garden."></div>
+    <svg class="frame" viewBox="5 83.4 44 23.1" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,83.4 49,83.4 49,106.5 5,106.5" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:50.4%;top:55.6%;width:44.6%;height:15.4%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/F5.jpg" width="536" height="278" loading="lazy" decoding="async" alt="The bride between two friends on the terrace."></div>
+    <svg class="frame" viewBox="50.4 83.4 44.6 23.1" preserveAspectRatio="none" aria-hidden="true"><polygon points="50.4,83.4 95,83.4 95,106.5 50.4,106.5" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:76.933%;width:96%;height:23.733%;z-index:1;--i:5">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/F6.jpg" width="1152" height="428" loading="lazy" decoding="async" alt="The bride crouches with the bouquet while a toddler reaches for the flowers."></div>
+    <svg class="frame" viewBox="5 115.4 96 35.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,115.4 101,115.4 101,151 5,151" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov" style="left:27%;top:24.667%;font-size:2.7cqw">Then the photos. All of them.</p>
+  <p class="nar ov inv" style="left:68%;top:3%;font-size:2.7cqw">Everyone in one frame:<br>harder than the ceremony.</p>
+  <p class="nar ov inv" style="left:20%;top:50.333%;font-size:2.6cqw">Every combination<br>had to be tried.</p>
+  <p class="nar ov" style="left:50%;top:74%;font-size:2.7cqw">Somewhere in here, "her family" became "our family".</p>
+  <p class="nar ov" style="left:60%;top:80.667%;font-size:2.7cqw">The youngest guest<br>inspected the flowers.</p>
+</section>
+
+<section class="mpage" id="p9" aria-label="Page 9: The party outside" data-ink="#191720" style="aspect-ratio:100/150;--pp:#F6F3EC;--pi:#191720;--n:5;--gap:28px">
+  <div class="pn" style="left:-1%;top:-0.667%;width:47%;height:47.333%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,87.234% 100%,0% 100%)"><img src="b/P1.jpg" width="564" height="852" loading="lazy" decoding="async" alt="The couple hold hands under a flower arch in the garden."></div>
+    <svg class="frame" viewBox="-1 -1 47 71" preserveAspectRatio="none" aria-hidden="true"><polygon points="-1,-1 46,-1 40,70 -1,70" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:44.27%;top:3.333%;width:50.73%;height:20.667%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(5.184% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/P2.jpg" width="610" height="372" loading="lazy" decoding="async" alt="A toast with small glasses at a table outside."></div>
+    <svg class="frame" viewBox="44.27 5 50.73 31" preserveAspectRatio="none" aria-hidden="true"><polygon points="46.9,5 95,5 95,36 44.27,36" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:41.4%;top:26.267%;width:53.6%;height:20.4%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(4.813% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/P3.jpg" width="644" height="368" loading="lazy" decoding="async" alt="The couple stand behind the cake on a long table outside."></div>
+    <svg class="frame" viewBox="41.4 39.4 53.6 30.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="43.98,39.4 95,39.4 95,70 41.4,70" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:5%;top:48.933%;width:35%;height:29.733%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/P4.jpg" width="420" height="536" loading="lazy" decoding="async" alt="An elder holds a toddler who points at something out of frame."></div>
+    <svg class="frame" viewBox="5 73.4 35 44.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="5,73.4 40,73.4 40,118 5,118" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:41.4%;top:48.933%;width:59.6%;height:51.733%;z-index:1;--i:4">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/P5.jpg" width="716" height="932" loading="lazy" decoding="async" alt="A big smile in the evening light, a toddler on the arm."></div>
+    <svg class="frame" viewBox="41.4 73.4 59.6 77.6" preserveAspectRatio="none" aria-hidden="true"><polygon points="41.4,73.4 101,73.4 101,151 41.4,151" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <p class="nar ov inv" style="left:15%;top:41.333%;font-size:2.8cqw">Outside,<br>the afternoon<br>was waiting.</p>
+  <p class="nar ov" style="left:82%;top:6.333%;font-size:2.8cqw">Glasses up.<br>Salute.</p>
+  <p class="nar ov" style="left:78%;top:43.667%;font-size:2.6cqw">Cake. Finally a ritual<br>I had trained for.</p>
+  <p class="nar ov" style="left:22.5%;top:87.333%">The light went soft.<br>Nobody was in a hurry<br>to go home.</p>
+  <p class="nar ov" style="left:80%;top:95.333%;font-size:2.8cqw">Somewhere along the way<br>I stopped being nervous.</p>
+</section>
+
+<section class="mpage" id="p10" aria-label="Page 10: Omake: the group photo" data-ink="#191720" style="aspect-ratio:100/232;--pp:#F6F3EC;--pi:#191720;--n:4;--gap:72px">
+  <div class="pn" style="left:6%;top:7.759%;width:88%;height:21.552%;z-index:1;--i:0">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K1.jpg" width="936" height="532" loading="lazy" decoding="async" alt="The group tries to hold still for a photo."></div>
+    <svg class="frame" viewBox="6 18 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,18 94,18 94,68 6,68" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:6%;top:30.431%;width:88%;height:21.552%;z-index:1;--i:1">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K2.jpg" width="972" height="552" loading="lazy" decoding="async" alt="Everyone bursts out laughing."></div>
+    <svg class="frame" viewBox="6 70.6 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,70.6 94,70.6 94,120.6 6,120.6" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:6%;top:53.103%;width:88%;height:21.552%;z-index:1;--i:2">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K3.jpg" width="1056" height="600" loading="lazy" decoding="async" alt="Cheering outside, arms in the air."><canvas class="fx" data-fx='[{"type":"radiate","cx":0.62,"cy":0.75,"inner":0.62,"n":70,"seed":11}]' aria-hidden="true"></canvas></div>
+    <svg class="frame" viewBox="6 123.2 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,123.2 94,123.2 94,173.2 6,173.2" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="pn" style="left:6%;top:75.776%;width:88%;height:21.552%;z-index:1;--i:3">
+    <div class="clip bg" style="clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%)"><img src="b/K4.jpg" width="1056" height="600" loading="lazy" decoding="async" alt="A toast under the tent."></div>
+    <svg class="frame" viewBox="6 175.8 88 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,175.8 94,175.8 94,225.8 6,225.8" stroke="#191720" stroke-width="0.56"/></svg>
+  </div>
+  <div class="khead ov"><b>OMAKE</b><span>4-koma<br>The group photo</span></div>
+  <p class="nar ov" style="left:27%;top:27.155%;font-size:2.8cqw">The brief:<br>one serious photo.</p>
+  <p class="nar ov" style="left:66%;top:33.405%;font-size:2.8cqw">We held it<br>for about<br>three seconds.</p>
+  <p class="nar ov" style="left:58%;top:78.233%">So we toasted instead.</p>
+  <p class="nar ov" style="left:50%;top:98.707%;font-size:2.6cqw">Nobody got the serious photo. Nobody minded.</p>
+</section>
+
+<section class="endcard" aria-label="To be continued">
+  <div>
+    <span class="jp" lang="ja">つづく</span>
+    <span class="en">To be continued</span>
+    <span class="nx">Next chapter: the wedding day.<br>It happened first. Good stories jump around.</span>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <a class="back" href="../photos/#tea"><span aria-hidden="true">&larr;</span> Back to the photos</a>
+</footer>
+
+<script>
+"use strict";
+document.documentElement.classList.add('js');
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// paper grain: one small tile, multiplied over each whole page so the paper is continuous across the gutters
+(function () {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const d = x.createImageData(128, 128); const r = rng(42);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 255 - Math.floor(r() * r() * 26); d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v - 2; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', 'url(' + c.toDataURL('image/png') + ')');
+})();
+
+// focus lines: tapered ink wedges racing toward a point, drawn at device pixels
+function drawFx(c) {
+  if (!c._w) return; const list = JSON.parse(c.dataset.fx), w = c._w, h = c._h; c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = c.closest('.mpage').dataset.ink || '#191720';
+  for (const s of list) {
+    const r = rng(s.seed || 1), cx = s.cx * w, cy = s.cy * h, R = Math.hypot(w, h), m = Math.min(w, h);
+    for (let i = 0; i < s.n; i++) {
+      const a = (i + r() * 0.9) / s.n * Math.PI * 2, wd = (0.25 + r() * r() * 1.5) * Math.PI / 180;
+      const inner = (s.inner + (r() - 0.35) * 0.22) * m * (s.type === 'radiate' ? 0.9 : 1), ex = Math.cos(a), ey = Math.sin(a);
+      // stretch the inner radius to the panel's shape, so the clear area is an ellipse around the subject
+      const ri = inner * (1 / Math.hypot(ex * m / w, ey * m / h) * 0.5 + 0.5);
+      x.beginPath(); x.moveTo(cx + Math.cos(a - wd) * R, cy + Math.sin(a - wd) * R); x.lineTo(cx + Math.cos(a + wd) * R, cy + Math.sin(a + wd) * R); x.lineTo(cx + ex * ri, cy + ey * ri); x.closePath(); x.fill();
+    }
+  }
+}
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(entries => { for (const e of entries) { const c = e.target, d = window.devicePixelRatio || 1; let w, h;
+    if (e.devicePixelContentBoxSize && e.devicePixelContentBoxSize[0]) { w = e.devicePixelContentBoxSize[0].inlineSize; h = e.devicePixelContentBoxSize[0].blockSize; } else { w = Math.round(e.contentRect.width * d); h = Math.round(e.contentRect.height * d); }
+    if (w && h && (w !== c._w || h !== c._h)) { c._w = w; c._h = h; drawFx(c); } } });
+  $$('canvas.fx').forEach(c => { try { ro.observe(c, { box: 'device-pixel-content-box' }); } catch (_) { ro.observe(c); } });
+}
+
+// page-in: a page is revealed once, when it scrolls into view; a light tick on Android phones after the first touch
+const pages = $$('.mpage');
+if ('IntersectionObserver' in window) {
+  let first = true;
+  const tick = () => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(8); } catch (_) {} };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target); if (!first) tick(); first = false; }), { threshold: 0.12 });
+  pages.forEach(p => io.observe(p));
+} else pages.forEach(p => p.classList.add('in'));
+</script>
+</body>
+</html>

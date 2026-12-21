@@ -661,6 +661,20 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 .up-els-under { margin-bottom: 58px; }
 .up-els-under > .up-els { top: calc(100% + 16px); left: 50%; translate: -50% 0; width: 52px; }
 @media (prefers-reduced-motion: reduce) { .up-els, .up-els img { transition: opacity 300ms ease; } .up-els.up-in:is(:hover, :focus-visible, .up-els-on) { scale: 1.6; } .up-els-s { animation: none !important; } }
+/* the tea seal under the tea ceremony's story: a small hanko with the character for tea, a quiet link to its manga chapter. Same manners as the
+   Elsword mark: faint and grey at rest; hover (or a first tap on touch) wakes it in seal red with a pop and a sweep of light */
+.up-seal { position: relative; display: block; width: 30px; height: 30px; margin: 30px auto 0; color: #8f8f8f; opacity: 0; rotate: -4deg;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 700ms var(--up-out, cubic-bezier(.16,1,.3,1)), scale 520ms var(--up-spring, cubic-bezier(.34,1.56,.64,1)), color 450ms ease, filter 450ms ease; }
+.up-seal.up-in { opacity: .24; }
+.up-seal svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.up-seal-s { position: absolute; inset: 1px; border-radius: 4px; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .9) 47%, rgb(255 214 190 / .85) 52%, transparent 68%) no-repeat;
+  background-size: 260% 100%; background-position: 160% 0; mix-blend-mode: screen; }
+.up-seal.up-in:is(:hover, :focus-visible, .up-seal-on) { opacity: 1; color: #C8281E; scale: 1.9; filter: drop-shadow(0 0 8px rgb(200 40 30 / .55)); }
+.up-seal:is(:hover, :focus-visible, .up-seal-on) .up-seal-s { animation: up-els-shine 1.1s cubic-bezier(.3,.6,.3,1) .12s both; }
+.up-seal:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+@media (prefers-reduced-motion: reduce) { .up-seal { transition: opacity 300ms ease, color 300ms ease; } .up-seal.up-in:is(:hover, :focus-visible, .up-seal-on) { scale: 1.4; } .up-seal-s { animation: none !important; } }
 /* === end up story === */
 
 /* select and download */
@@ -3368,7 +3382,7 @@ const UPS = (() => {
       secs.forEach((s, n) => chapter(s, n === 0 && firstStory));
       if (secs.length) firstStory = false;
     }
-    caps(); els();
+    caps(); els(); seal();
   }
   new MutationObserver(run).observe(tl, { childList: true });
 
@@ -3424,6 +3438,25 @@ const UPS = (() => {
     });
   }
   if ('ResizeObserver' in window) { let te = 0; new ResizeObserver(() => { clearTimeout(te); te = setTimeout(() => tl.querySelectorAll('.s-row.up-elsr').forEach(elsPlace), 120); }).observe(tl); }
+
+  /* the tea seal: a small drawn hanko (the character for tea cut out of a seal block) at the end of the tea ceremony's story, a quiet link to
+     its manga chapter. Not a photo: it has no data-i, so the viewer and its order never see it. */
+  const SEAL_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><mask id="upSealM"><rect width="40" height="40" fill="#fff"/><text x="20" y="29.6" text-anchor="middle" font-size="27" font-weight="700" lang="ja" font-family="Hiragino Mincho ProN, Yu Mincho, Noto Serif CJK JP, Songti SC, serif">茶</text></mask><path mask="url(#upSealM)" d="M6 3.5C14 2.6 27 2.9 34.5 3.6C36.6 3.9 37.2 5 37 7C37.6 16 37.3 26 36.6 33.5C36.4 36 35.3 36.9 33 36.8C24 37.5 14 37.3 6.5 36.6C4 36.5 3.1 35.4 3.2 33C2.6 24 2.8 14 3.4 6.5C3.5 4.4 4.3 3.6 6 3.5Z"/></svg><i class="up-seal-s" aria-hidden="true"></i>';
+  function seal() {
+    const body = tl.querySelector('#s-' + TEA + ' > .s-body'); if (!body || body.querySelector(':scope > .up-seal')) return;
+    const a = document.createElement('a'); a.className = 'up-seal'; a.href = '../manga/index.html'; a.setAttribute('aria-label', 'A small surprise'); a.innerHTML = SEAL_SVG;
+    a.addEventListener('click', e => {
+      e.stopPropagation();
+      const touch = !matchMedia('(hover: hover)').matches;
+      if (touch && !a.classList.contains('up-seal-on')) {
+        e.preventDefault(); a.classList.add('up-seal-on'); if (window.haptic) window.haptic('tick', true);
+        clearTimeout(a._off); a._off = setTimeout(() => a.classList.remove('up-seal-on'), 4000); return;
+      }
+      egg(e, a);
+    });
+    body.appendChild(a);
+    if (FX.calm) a.classList.add('up-in'); else UP.reveal(a, () => a.classList.add('up-in'));
+  }
 
   /* light under the pointer (fine pointers) and a short pool under the finger on touch:
      only in chapter 7, Time to Party (owner's choice); the rest of the story stays without it */
