@@ -392,13 +392,13 @@ body:not(.indg) .combo { opacity: 0; transform: translateX(20px); }
 .town.img .t-img { opacity: .8; }
 .town.img .t-art { opacity: 0; }
 @media (max-aspect-ratio: 1/1) { .t-img { background-position: 56% 40%; } }
-/* on a tall phone screen the whole town shows: sharp and a little wider than the screen in the upper middle, over a soft, dark copy of itself (a tiny canvas, scaled up) */
+/* on a tall phone screen the whole town shows: sharp and a little wider than the screen in the upper middle, over a soft, bright copy of itself (a tiny canvas, scaled up); its lower edge melts into that copy */
 .t-blur { display: none; }
 @media (max-aspect-ratio: 4/5) {
   .t-blur { display: block; position: absolute; inset: 0; background: 50% 42% / cover no-repeat; opacity: 0; transition: opacity 1.2s var(--soft); }
   .town.img .t-blur { opacity: 1; }
   .t-img { inset: auto; left: 50%; top: 41%; width: 128vw; margin-left: -64vw; aspect-ratio: 1200 / 675; background-position: 50% 50%; transform: translateY(-50%);
-    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 62%, rgba(0,0,0,.55) 80%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 62%, rgba(0,0,0,.55) 80%, transparent); }
   .town.img .t-img { opacity: .92; }
 }
 @keyframes townDrift { from { transform: translate3d(var(--kx0, -1.4%), var(--ky0, .6%), 0) scale(var(--ks0, 1.03)); } to { transform: translate3d(var(--kx1, 1.4%), var(--ky1, -.8%), 0) scale(var(--ks1, 1.09)); } }
@@ -421,6 +421,8 @@ body:not(.indg) .combo { opacity: 0; transform: translateX(20px); }
 body.calm .warp, body.calm .tcard { display: none; }
 /* the shade on top keeps the photos and the words in front readable */
 .towns::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 72% 62% at 50% 46%, rgba(6,7,13,.42), rgba(6,7,13,.88) 100%), linear-gradient(rgba(6,7,13,.66), rgba(6,7,13,.26) 28%, rgba(6,7,13,.3) 62%, rgba(6,7,13,.86)); }
+/* tall phone screens: a lighter shade, so the soft town copy keeps its colour; a gentle vignette still sits behind the photos and words */
+@media (max-aspect-ratio: 4/5) { .towns::after { background: radial-gradient(ellipse 84% 58% at 50% 50%, rgba(6,7,13,.36), rgba(6,7,13,.6) 100%), linear-gradient(rgba(6,7,13,.6), rgba(6,7,13,.2) 26%, rgba(6,7,13,.14) 64%, rgba(6,7,13,.48)); } }
 body.calm .t-in { animation: none; }
 
 /* ===================================== the route: a world map along the bottom, every town a button ===================================== */
@@ -584,7 +586,7 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
     <div class="sel">
       <div class="frame"><div class="frame-in">
         <img src="p/lineup.jpg" width="1800" height="1114" alt="The whole party standing in a line on the lawn, between giant chess pieces" fetchpriority="high">
-        <span class="ready"><b>7 / 7</b> ready</span>
+        <span class="ready"><b>8 / 8</b> ready</span>
       </div></div>
       <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
     </div>
@@ -597,7 +599,7 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
       <li style="--c:#3FD6C2"><i class="hd"><img src="p/c-sy.webp" alt="" decoding="async"></i><span>Surya<em>Kiara</em></span></li>
     </ul>
     <h1>Party Assembled</h1>
-    <p class="sub">Seven players and one wedding to clear.</p>
+    <p class="sub">Eight players and one wedding to clear.</p>
     <p class="tap">Tap anywhere for sound</p>
     <p class="hint" id="hint">Scroll to enter the dungeon<i></i></p>
   </section>
@@ -670,7 +672,7 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
       </div>
       <div class="med"><img src="p/king.jpg" width="520" height="520" loading="lazy" decoding="async" alt="A giant white chess queen on the lawn, the boss of the garden"><i class="med-hit"></i></div>
       <div class="defeat"><b>Defeated</b><span>Boss down · loot dropped</span></div>
-      <div class="loot" aria-hidden="true"><i class="loot-beam"></i><span class="loot-r">Epic loot</span><div class="loot-card"><img src="p/n9.jpg" alt="" loading="lazy" decoding="async"><i class="loot-shine"></i></div><b class="loot-n">Classic Gin</b><span class="loot-s">Gin-san · porcelain throne edition</span></div>
+      <div class="loot" aria-hidden="true"><i class="loot-beam"></i><span class="loot-r">Epic loot</span><div class="loot-card"><img src="p/n9.jpg" alt="" loading="lazy" decoding="async"><i class="loot-shine"></i></div><b class="loot-n">Classic Gin</b></div>
     </div>
   </section>
 
@@ -694,13 +696,13 @@ body.calm .loot > * { opacity: 1; animation: none !important; transform: none; }
     <dl class="res">
       <div><dt>Clear time</dt><dd>01:11</dd></div>
       <div><dt>Max combo</dt><dd id="maxc">0</dd></div>
-      <div><dt>Party</dt><dd>7 / 7</dd></div>
+      <div><dt>Party</dt><dd>8 / 8</dd></div>
       <div><dt>Damage dealt</dt><dd>9,999,999</dd></div>
       <div><dt>Respawns used</dt><dd>0</dd></div>
     </dl>
     <p class="rew-h">Rewards</p>
     <ul class="rew">
-      <li><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#el"/></svg><b>El Shard</b><span>x7</span></li>
+      <li><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#el"/></svg><b>El Shard</b><span>x8</span></li>
       <li><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#E9B949"><use href="#sg-lk"/></svg><b>Title unlocked</b><span>Party for Life</span></li>
       <li><svg viewBox="0 0 64 64" aria-hidden="true" style="color:#FFB23D"><use href="#sg-sd"/></svg><b>Memory</b><span>Legendary · 29.08.2026</span></li>
     </ul>
@@ -991,7 +993,7 @@ clsStep(0);
 /* ===================================================== the beat (a light touch only) ===================================================== */
 var BEAT = (function () {
   /* one beat map per song; the map follows whichever song leads (the muted preview is song 1) */
-  var MAPS = [{ period: 0.5, first: 0.0707, sections: [] }, { period: 0.41667, first: 0.3697, sections: [] }, { period: 0.375, first: 0.02, sections: [] }, { period: 0.37744, first: 0.1185, sections: [] }], period = 0.5, first = 0.0707, secs = [], lead = $('bg-music');
+  var MAPS = [{ period: 0.5, first: 0.058, sections: [] }, { period: 0.41667, first: 0.2245, sections: [] }, { period: 0.375, first: 0.02, sections: [] }, { period: 0.28302, first: 0.0325, sections: [] }], period = 0.5, first = 0.058, secs = [], lead = $('bg-music');
   ['./beats.json', './beats2.json', './beats3.json', './beats4.json'].forEach(function (u, i) { fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { MAPS[i] = { period: d.period || MAPS[i].period, first: d.first || MAPS[i].first, sections: d.sections || [] }; }).catch(function () {}); });
   /* the song's clock, carried forward with the frame clock between coarse currentTime steps */
   var aCt = 0, aNow = 0, lastCt = -1, lastSrc = null;
@@ -1538,13 +1540,18 @@ TW.forEach(function (t, i) {
   li.appendChild(b); rtL.appendChild(li); t.btn = b;
 });
 /* a real picture replaces the painted town once it has loaded; only the town in view and the next one are asked for */
-/* the soft backdrop for tall screens: the town drawn down to 64 x 36 pixels and darkened; scaled up, it reads as a blur at no cost per frame */
+/* the soft backdrop for tall screens: the town drawn down to 64 x 36 pixels, a little brighter and more colourful; scaled up, it reads as a blur at no cost per frame */
 function townBlur(t, im) {
   try {
     var a = document.createElement('canvas'); a.width = 240; a.height = 135; var x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 240, 135);
     var b = document.createElement('canvas'); b.width = 64; b.height = 36; var y = b.getContext('2d'); y.imageSmoothingQuality = 'high';
     if ('filter' in y) y.filter = 'blur(1.6px)';
-    y.drawImage(a, -4, -4, 72, 44); y.filter = 'none'; y.fillStyle = 'rgba(6,7,13,.42)'; y.fillRect(0, 0, 64, 36);
+    y.drawImage(a, -4, -4, 72, 44); y.filter = 'none';
+    try { var D = y.getImageData(0, 0, 64, 36), q = D.data;
+      for (var i = 0; i < q.length; i += 4) { var l = 0.299 * q[i] + 0.587 * q[i + 1] + 0.114 * q[i + 2];
+        for (var c = 0; c < 3; c++) q[i + c] = 255 * Math.pow(Math.max(0, Math.min(255, l + (q[i + c] - l) * 1.45)) / 255, 0.7); }
+      y.putImageData(D, 0, 0); } catch (_) {}
+    y.fillStyle = 'rgba(6,7,13,.1)'; y.fillRect(0, 0, 64, 36);
     t.el.querySelector('.t-blur').style.backgroundImage = 'url("' + b.toDataURL('image/png') + '")';
   } catch (_) {}
 }

@@ -1039,6 +1039,9 @@
     var HN = 24, HX = new Float32Array(HN), HY = new Float32Array(HN), hc = 0, PL = [1, 0.8, 0.94, 0.66, 0.86];
     var FTX = new Float32Array(20), FTY = new Float32Array(20), nft = 0, WX = new Float32Array(9), WY = new Float32Array(9), WA = new Float32Array(9), WL = new Float32Array(9);
     var LE = new Float32Array(6), acc = 0, acc2 = 0, acc3 = 0, acc4 = 0, hitDone = false, absorbed = false;
+    /* narrow phones: the spread wings can reach past the path's safe box, so the bird is nudged in (and shrunk if it
+       must) using the wing extent measured on the previous frame, keeping EM px clear of both screen edges */
+    var EM = max(12, vw * 0.04), xL = 0, xR = 0, fk = 1, qx = A0[0], qy = A0[1];
     function pathAt(t, o) {
       if (t <= SEGS[0][0]) { o[0] = A0[0]; o[1] = A0[1]; return; }
       for (var i = 0; i < 4; i++) { var s = SEGS[i]; if (t <= s[1] || i === 3) { bez(s[2], s[3], s[4], s[5], s[6](seg(t, s[0], s[1])), o); return; } }
@@ -1122,14 +1125,17 @@
             P.add(fl ? K_FLAME : K_GLOW, qx, qy, (ox - qx) * 3 - sin(a) * 160 * S, (oy - qy) * 3 + cos(a) * 160 * S, 0.3, (fl ? 20 : 6) * S, (fl ? 10 : 2) * S, fl ? (i & 3) : T_GOLD); }
         }
         pathAt(t, pos);
-        var dx = pos[0] - px, dy = pos[1] - py, dist = sqrt(dx * dx + dy * dy);
+        var dx = pos[0] - qx, dy = pos[1] - qy, dist = sqrt(dx * dx + dy * dy);
         if (dist > 0.3 * S) { var d2 = atan2(dy, dx) - head; while (d2 > PI) d2 -= TAU; while (d2 < -PI) d2 += TAU; head += d2 * min(1, dt * 14); }
-        px = pos[0]; py = pos[1]; ch = cos(head); shh = sin(head);
+        qx = pos[0]; qy = pos[1]; ch = cos(head); shh = sin(head);
+        var lo = EM - xL, hi = vw - EM - xR;
+        if (lo > hi) { fk = max(0.5, fk * (vw - 2 * EM) / (xR - xL)); px = (lo + hi) / 2; } else px = clamp(qx, lo, hi);
+        py = qy;
         if (t > 0.46) { if (ch > 0.3) ufT = 1; else if (ch < -0.3) ufT = -1; }   /* bank: keep the back up when the heading reverses */
         uf += (ufT - uf) * min(1, dt * 9);
         phase += dt * (t < 0.46 ? 3.6 : t < TH ? 1.2 : t < 0.98 ? 3.0 : 2.4) * TAU;
         var tf = t > 0.54 && t < 0.7 ? 0.85 : t > 1.2 ? 0.6 : 0; fold += (tf - fold) * min(1, dt * 9);
-        sc = t < 0.18 ? 0.2 : t < 0.3 ? lerp(0.2, 1, eo3(seg(t, 0.18, 0.3))) : t < 1.12 ? 1 : lerp(1, 0.4, ei2(seg(t, 1.12, TA)));
+        sc = (t < 0.18 ? 0.2 : t < 0.3 ? lerp(0.2, 1, eo3(seg(t, 0.18, 0.3))) : t < 1.12 ? 1 : lerp(1, 0.4, ei2(seg(t, 1.12, TA)))) * fk;
         bA = t < 0.18 ? 0 : sat((t - 0.18) / 0.04) * (1 - seg(t, 1.24, TA + 0.01));
         if (t > 0.18 && t < TA + 0.01) {
           for (i = HN - 1; i > 0; i--) { HX[i] = HX[i - 1]; HY[i] = HY[i - 1]; }
@@ -1192,6 +1198,10 @@
           body(ctx, bA);
           wing(ctx, (0.8 + 0.32 * fs) * sp2, sw, L, bA);
           ctx.restore(); ctx.globalAlpha = 1;
+          var pad = 0.2 * B * sc, lx = -1, rx2 = 0.85; xL = 0; xR = 0;   /* this frame's horizontal reach, for the next */
+          for (q = 0; q < nft; q++) { W2(FTX[q], FTY[q]); r = FXV - px; if (r < xL) xL = r; if (r > xR) xR = r; }
+          W2(lx, 0); xL = min(xL, FXV - px); xR = max(xR, FXV - px); W2(rx2, -0.2); xL = min(xL, FXV - px); xR = max(xR, FXV - px);
+          xL -= pad; xR += pad;
           W2(0.55, -0.12); glowAt(ctx, sp, T_GOLD, FXV, FYV, 60 * S * sc, 60 * S * sc, 0.6 * bA);
         }
         if (t >= TH) {   /* talon strike: flash and ground ring */
@@ -2512,12 +2522,26 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   reg('eun',function(opts){
   var f=make(opts,1.56),r=f.r,S=f.S,T=tex();
   if(!T.tail)T.tail=tailTex();
-  var TT=T.tail,cx=r.left+r.width*0.5,cy=r.top+r.height*0.6;
-  var Lmax=min(cy-r.top-30*S,r.width*0.62,560*S),B=0.3,LIL=rgb(LILAC);
+  var TT=T.tail;
+  /* the portrait: the tails grow from behind her waist and fan out wide around her; over the figure itself they
+     are faded (a soft oval cut from the tail layer) so Gin's art stays visible through them */
+  var art=opts.host&&opts.host.querySelector?opts.host.querySelector('.cut-art'):null,ar=null;
+  /* its resting place (layout box, no animation transform: translate(~1%,-50%) while the skill plays) */
+  try{if(art&&art.offsetWidth>40&&opts.host.getBoundingClientRect){var hb=opts.host.getBoundingClientRect(),aw=art.offsetWidth,ah=art.offsetHeight;
+  ar={left:hb.left+art.offsetLeft+aw*0.01,top:hb.top+art.offsetTop-ah*0.5,width:aw,height:ah};ar.right=ar.left+aw;}}catch(e){ar=null;}
+  if(!ar||ar.width<40||ar.right<r.left+40||ar.left>r.left+r.width-40)ar={left:r.left+r.width*0.2,top:r.top,width:r.width*0.6,height:r.height};
+  var zx=clamp(ar.left+ar.width*0.5,r.left+r.width*0.2,r.left+r.width*0.8),zy=clamp(ar.top+ar.height*0.42,r.top+r.height*0.25,r.top+r.height*0.7);
+  var zrx=clamp(ar.width*0.27,60*S,r.width*0.32),zry=clamp(ar.height*0.36,90*S,r.height*0.4);
+  var cx=zx,cy=clamp(ar.top+ar.height*0.52,r.top+r.height*0.35,r.top+r.height*0.75);
+  var Lmax=min(cy-r.top-30*S,max(r.width*0.66,zrx*1.9),600*S),B=0.3,LIL=rgb(LILAC);
   var tails=[],k,TP=[0,0];
-  for(k=0;k<9;k++){var side=k<4?-1:k>4?1:(Math.random()<0.5?-1:1);
-  tails.push({a:-PI/2+(k-4)*0.37+rnd(-0.04,0.04),L:Lmax*(k===4?1:rnd(0.84,0.98))*(1-Math.abs(k-4)*0.04),m:side,ph:Math.random()*TAU,
-  dl:Math.abs(k-4)*0.03,acc:0,burst:false,x:cx,y:cy});}
+  for(k=0;k<9;k++){var side=k<4?-1:k>4?1:(Math.random()<0.5?-1:1),j=Math.abs(k-4);
+  var tl0={a:-PI/2+(k<4?-1:1)*(j?0.42+(j-1)*0.33:0)+rnd(-0.04,0.04),L:Lmax*(j?rnd(0.88,1):0.92)*(1-j*0.035),m:side,ph:Math.random()*TAU,
+  dl:j*0.03,acc:0,burst:false,x:cx,y:cy};
+  /* shorten a tail whose grown tip would leave the screen */
+  var th0=tl0.a+PI/2,sc0=tl0.L/TT.len,tx0=cx+cos(th0)*tl0.m*sc0*(TT.tx-TT.bx)-sin(th0)*sc0*(TT.ty-TT.by),xm=28*S;
+  if(tx0<r.left+xm)tl0.L*=max(0.45,(cx-r.left-xm)/(cx-tx0));else if(tx0>r.left+r.width-xm)tl0.L*=max(0.45,(r.left+r.width-xm-cx)/(tx0-cx));
+  tails.push(tl0);}
   /* where a tail's tip is on screen, using the same transform as the draw */
   function place(tl,t,out){
   var g=eo5((t-B-tl.dl)/0.4),sc=tl.L/TT.len*(0.25+0.75*g),sw=sin(t*3.2+tl.ph);
@@ -2554,14 +2578,21 @@ void main(){ vec2 uv=gl_FragCoord.xy/uDst; vec3 e=(texture(uScene,uv).rgb+textur
   };
   f.draw=function(c,t,pass){
   var tf=1-clamp((t-1.12)/0.38),k,tl,d=E.dpr;
-  if(!pass){ /* the tails, behind the light so foxfire glows over the fur */
+  if(!pass){ /* the tails, behind the light so foxfire glows over the fur; drawn on their own layer first */
   if(t<B||tf<=0)return;
+  var ls=min(d,1.5),lw=Math.ceil(E.w*ls),lh=Math.ceil(E.h*ls),LC=T.tl;
+  if(!LC||LC.width!==lw||LC.height!==lh)LC=T.tl=mk(lw,lh);
+  var x=LC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,lw,lh);
   for(k=0;k<tails.length;k++){
   tl=tails[k];if(t<B+tl.dl)continue;
   var P=place(tl,t,TP),co=cos(P.th),si=sin(P.th);
-  c.setTransform(co*d,si*d,-si*d,co*d,cx*d,cy*d);c.scale(tl.m*P.sc,P.sc);c.transform(1,0,P.shx,1,0,0);
-  c.globalAlpha=tf*clamp(P.g*3)*0.92;c.drawImage(TT.c,-TT.bx,-TT.by);
+  x.setTransform(co*ls,si*ls,-si*ls,co*ls,cx*ls,cy*ls);x.scale(tl.m*P.sc,P.sc);x.transform(1,0,P.shx,1,0,0);
+  x.globalAlpha=clamp(P.g*3)*0.92;x.drawImage(TT.c,-TT.bx,-TT.by);
   }
+  x.setTransform(zrx*ls,0,0,zry*ls,zx*ls,zy*ls);x.globalCompositeOperation='destination-out';x.globalAlpha=1;
+  var zg=x.createRadialGradient(0,0,0,0,0,1);zg.addColorStop(0,'rgba(0,0,0,0.68)');zg.addColorStop(0.55,'rgba(0,0,0,0.55)');zg.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=zg;x.fillRect(-1,-1,2,2);
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=tf;c.drawImage(LC,0,0,lw,lh,0,0,E.w*d,E.h*d);
   c.setTransform(d,0,0,d,0,0);return;
   }
   /* gather core */
